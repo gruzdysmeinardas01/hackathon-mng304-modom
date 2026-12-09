@@ -997,7 +997,7 @@ document.addEventListener('input', e => {
   else if(d.tech){ state.tech[d.tech] = el.value; }
   else if(d.i){ state.idea[d.i] = el.value; }
   else if(el.name === 'share'){ state.idea.shareable = el.value === 'yes'; }
-  else if(el.name === 'wgoal'){ const g = GOALS[el.value], p = state.plan; p.goal = el.value; p.name = g.name; p.target = g.target; save(); render(); return; }
+  else if(el.name === 'wgoal'){ const g = GOALS[el.value], p = state.plan; if(p.goal !== el.value) p.saved = 0; p.goal = el.value; p.name = g.name; p.target = g.target; save(); render(); return; }
   else if(el.name === 'wmode'){ state.plan.mode = el.value; save(); render(); return; }
   else if(d.w){
     const p = state.plan; p[d.w] = Number(el.value) || 0; save();
