@@ -1,4 +1,4 @@
-# BankEdge
+# CashDash
 
 Hackathon app · MNG304 Topic 10 · challenge F1: The bank young people skip
 
