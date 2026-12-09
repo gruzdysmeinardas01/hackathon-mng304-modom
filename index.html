@@ -164,6 +164,12 @@ dl.sum dd{margin:0}
 .rewards li.on .st{background:var(--bank-bg);color:var(--bank)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 @media (max-width:480px){.grid2{grid-template-columns:1fr}}
+table.cats{width:100%;border-collapse:collapse;margin-top:8px}
+.cats th{text-align:left;font-size:13px;color:var(--muted);padding:4px 6px 4px 0}
+.cats td{padding:8px 6px 8px 0;border-top:1px solid var(--line);vertical-align:top}
+.cats td:first-child{font-weight:700;width:38%}
+.cats td input{margin:0;max-width:96px}
+.cats .cut{color:var(--stop);font-weight:700}
 input[type=number]{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
 footer{padding:26px 0 40px;font-size:14px;color:var(--muted)}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -254,6 +260,16 @@ const GOALS = {
   trip:{name:'A trip with friends', target:1200},
   car:{name:'My first car', target:6000}
 };
+const DEFAULT_CATS = [
+  {id:'rent', name:'Rent and bills', amount:500, maxCut:0},
+  {id:'food', name:'Groceries', amount:250, maxCut:0.2},
+  {id:'eatout', name:'Cafés and eating out', amount:120, maxCut:0.5},
+  {id:'transport', name:'Transport', amount:60, maxCut:0.2},
+  {id:'shopping', name:'Clothes and shopping', amount:100, maxCut:0.5},
+  {id:'fun', name:'Fun and going out', amount:80, maxCut:0.5},
+  {id:'subs', name:'Subscriptions', amount:30, maxCut:0.5},
+  {id:'other', name:'Other', amount:60, maxCut:0.3}
+];
 const LEVELS = [{at:0, name:'Starter'}, {at:25, name:'Saver'}, {at:50, name:'Planner'}, {at:75, name:'Almost there'}, {at:100, name:'Goal reached'}];
 const REWARD = {
   mortgage:'Free mortgage pre-check: see what flat you can afford',
@@ -285,7 +301,7 @@ function example(){
   return s;
 }
 function load(){
-  try{ const raw = localStorage.getItem(KEY); if(raw){ const s = JSON.parse(raw); if(!s.plan) s.plan = defaultPlan(); return s; } }catch(e){}
+  try{ const raw = localStorage.getItem(KEY); if(raw){ const s = JSON.parse(raw); if(!s.plan || !s.plan.cats) s.plan = defaultPlan(); return s; } }catch(e){}
   return example();
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
@@ -355,7 +371,32 @@ function verdict(s){
   return {key:'promising', title:'Promising: fix the warnings', why:'The idea builds on a bank strength. Fix the yellow warnings to make it a strong opportunity.'};
 }
 
-function defaultPlan(){ return {goal:'flat', name:GOALS.flat.name, target:15000, saved:500, income:1400, costs:950, monthly:300, streak:0, xp:0, log:[]}; }
+function defaultPlan(){
+  const p = {goal:'flat', name:GOALS.flat.name, target:15000, saved:500, months:36, income:1400, cats:DEFAULT_CATS.map(c => ({...c})), monthly:0, streak:0, xp:0, log:[]};
+  p.monthly = requiredMonthly(p);
+  return p;
+}
+function costsOf(p){ return (p.cats || []).reduce((a,c) => a + (Number(c.amount) || 0), 0); }
+function requiredMonthly(p){
+  const left = p.target - p.saved;
+  if(left <= 0) return 0;
+  if(!(p.months > 0)) return null;
+  return Math.ceil(left / p.months);
+}
+function savingsRate(p){ const r = requiredMonthly(p); return p.income > 0 && r !== null ? Math.round(r / p.income * 100) : null; }
+function cutPlan(p){
+  const req = requiredMonthly(p) || 0, free = p.income - costsOf(p), left = Math.max(0, p.target - p.saved);
+  const gap = Math.max(0, req - Math.max(0, free));
+  const capTotal = p.cats.reduce((a,c) => a + c.amount * c.maxCut, 0);
+  const feasible = capTotal >= gap;
+  const factor = gap === 0 ? 0 : feasible ? gap / capTotal : 1;
+  const cuts = p.cats.map(c => {
+    const cut = gap > 0 && c.maxCut > 0 ? Math.ceil(c.amount * c.maxCut * factor) : 0;
+    return {id:c.id, name:c.name, amount:c.amount, cut, pct: gap > 0 ? Math.round(c.maxCut * factor * 100) : 0};
+  });
+  const best = Math.max(0, free) + capTotal;
+  return {required:req, free, gap, feasible, cuts, minMonths: best > 0 ? Math.ceil(left / best) : null};
+}
 function monthsToGoal(p){
   const left = p.target - p.saved;
   if(left <= 0) return 0;
@@ -515,7 +556,8 @@ function renderResult(){
 }
 
 function renderPlan(){
-  const p = state.plan, pct = progress(p), lv = levelOf(pct), m = monthsToGoal(p), room = p.income - p.costs;
+  const p = state.plan; p.monthly = requiredMonthly(p) || 0;
+  const cp = cutPlan(p), rate = savingsRate(p), pct = progress(p), lv = levelOf(pct), m = monthsToGoal(p);
   const when = m === null ? 'never at this pace' : m === 0 ? 'now' : new Date(new Date().getFullYear(), new Date().getMonth() + m, 1).toLocaleDateString('en-GB', {month:'long', year:'numeric'});
   const R = rewards(state, pct);
   return `
@@ -544,21 +586,32 @@ function renderPlan(){
       <p class="muted">Built on: ${R.map(r => esc(meta(r.factor).short)).join(', ')}. ${esc(state.competitor)} cannot offer these in its app.</p>`
       : '<p class="muted">No bank strengths found yet. Finish step 2 to see rewards.</p>'}
   </section>
-  <details class="card"${p.log.length ? '' : ' open'}>
-    <summary><strong>Set up my plan</strong></summary>
+  <section class="card">
+    <h2>Set up my plan</h2>
     <label for="pGoal">My goal</label>
     <select id="pGoal" data-p="goal">${Object.entries(GOALS).map(([k,g]) => `<option value="${k}"${p.goal === k ? ' selected' : ''}>${g.name} (€${fmt(g.target)})</option>`).join('')}</select>
     <div class="grid2">
       <div><label for="pTarget">Goal amount (€)</label><input type="number" inputmode="numeric" id="pTarget" data-p="target" value="${p.target}"></div>
       <div><label for="pSaved">Already saved (€)</label><input type="number" inputmode="numeric" id="pSaved" data-p="saved" value="${p.saved}"></div>
+      <div><label for="pMonths">Reach it in (months)</label><input type="number" inputmode="numeric" id="pMonths" data-p="months" value="${p.months}" min="1"></div>
       <div><label for="pIncome">Income after tax a month (€)</label><input type="number" inputmode="numeric" id="pIncome" data-p="income" value="${p.income}"></div>
-      <div><label for="pCosts">Rent, food and other costs a month (€)</label><input type="number" inputmode="numeric" id="pCosts" data-p="costs" value="${p.costs}"></div>
     </div>
-    <label for="pMonthly">I will save each month: <output id="pMonthlyOut">€${fmt(p.monthly)}</output></label>
-    <input type="range" id="pMonthly" data-p="monthly" min="0" max="${Math.max(0, room)}" step="10" value="${Math.min(p.monthly, Math.max(0, room))}" style="width:100%;accent-color:var(--bank)">
-    <p class="muted" id="pRoom">${room > 0 ? `You have €${fmt(room)} left each month after costs.` : 'Your costs are as high as your income, so there is nothing left to save.'}</p>
+    <h3>My spending each month</h3>
+    <table class="cats"><thead><tr><th>Sector</th><th>Now (€)</th><th>Cut</th><th>New (€)</th></tr></thead>
+    <tbody>${p.cats.map((c,k) => { const x = cp.cuts[k]; return `<tr>
+      <td>${esc(c.name)}<br><small class="muted">${c.maxCut ? 'can cut up to ' + Math.round(c.maxCut * 100) + '%' : 'fixed'}</small></td>
+      <td><input type="number" inputmode="numeric" aria-label="${esc(c.name)} per month in euros" data-cat="${k}" value="${c.amount}"></td>
+      <td class="cut">${x.cut ? `−${x.pct}%<br><small>−€${fmt(x.cut)}</small>` : '<span class="muted">–</span>'}</td>
+      <td>€${fmt(c.amount - x.cut)}</td></tr>`; }).join('')}</tbody></table>
+    <div class="verdict ${!cp.feasible ? 'rethink' : cp.gap ? 'promising' : 'strong'}">
+      ${cp.required === null ? '<h2>Set how many months</h2>' : `<h2>Save €${fmt(cp.required)} a month (${rate}% of income)</h2>`}
+      <p>${!cp.feasible ? `Even with the biggest cuts you can free only €${fmt(cp.free + cp.cuts.reduce((a,x) => a + x.cut, 0))} a month. At that pace you need at least <strong>${cp.minMonths} months</strong>.`
+        : cp.gap ? `You have €${fmt(Math.max(0, cp.free))} left now. Cut the sectors above by the % shown to free the missing €${fmt(cp.gap)}.`
+        : `You already have €${fmt(cp.free)} left each month, so no cuts are needed.`}</p>
+      ${!cp.feasible && cp.minMonths ? `<button class="btn ghost" data-act="useMonths" data-m="${cp.minMonths}">Use ${cp.minMonths} months</button>` : ''}
+    </div>
     <p><button class="link" data-act="resetPlan">Start the plan again</button></p>
-  </details>`;
+  </section>`;
 }
 
 /* ---------- render ---------- */
@@ -593,6 +646,7 @@ const acts = {
     const after = levelOf(progress(state.plan)).name, n2 = rewards(state, progress(state.plan)).filter(r => r.unlocked).length;
     toast(n2 > n ? 'Reward unlocked!' : after !== before ? 'Level up: ' + after : state.plan.streak ? 'On plan! Streak: ' + state.plan.streak : 'Logged. Next month, try to hit your plan.');
   },
+  useMonths(b){ state.plan.months = Number(b.dataset.m); save(); render(); toast('Plan set to ' + b.dataset.m + ' months'); },
   resetPlan(){ state.plan = defaultPlan(); save(); render(); toast('Plan reset'); },
   reset(){
     if(!resetArmed){ resetArmed = true; render(); setTimeout(() => { resetArmed = false; if(view.name === 'home') render(); }, 4000); return; }
@@ -615,13 +669,16 @@ document.addEventListener('input', e => {
   else if(d.tech){ state.tech[d.tech] = el.value; }
   else if(d.i){ state.idea[d.i] = el.value; }
   else if(el.name === 'share'){ state.idea.shareable = el.value === 'yes'; }
+  else if(d.cat !== undefined){
+    state.plan.cats[Number(d.cat)].amount = Number(el.value) || 0; save();
+    clearTimeout(renderPlan.t); renderPlan.t = setTimeout(() => { const a = document.activeElement && document.activeElement.getAttribute('data-cat'); render(); if(a !== null && a !== undefined){ const e2 = document.querySelector(`[data-cat="${a}"]`); if(e2) e2.focus(); } }, 600);
+    return;
+  }
   else if(d.p){
     const p = state.plan;
     if(d.p === 'goal'){ p.goal = el.value; p.name = GOALS[el.value].name; p.target = GOALS[el.value].target; save(); render(); return; }
     p[d.p] = Number(el.value) || 0;
-    if(d.p === 'monthly'){ const o = $('#pMonthlyOut'); if(o) o.textContent = '€' + fmt(p.monthly); }
     save();
-    if(d.p !== 'monthly') { const r = $('#pMonthly'); if(r){ r.max = Math.max(0, p.income - p.costs); } }
     clearTimeout(renderPlan.t); renderPlan.t = setTimeout(() => { const a = document.activeElement && document.activeElement.id; render(); if(a && $('#' + a)) $('#' + a).focus(); }, 600);
     return;
   }

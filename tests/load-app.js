@@ -16,7 +16,7 @@ function loadApp() {
   };
   vm.createContext(ctx);
   vm.runInContext(js + `
-;globalThis.app = {monthsToGoal, levelOf, logMonth, rewards, defaultPlan, quadrant, setSegment, opportunities, entrantThreat, substituteThreat, warnings, verdict, example,
+;globalThis.app = {requiredMonthly, savingsRate, cutPlan, monthsToGoal, levelOf, logMonth, rewards, defaultPlan, quadrant, setSegment, opportunities, entrantThreat, substituteThreat, warnings, verdict, example,
   get state(){ return state; }};`, ctx);
   return ctx.app;
 }
