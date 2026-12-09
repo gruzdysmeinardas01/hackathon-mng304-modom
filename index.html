@@ -754,9 +754,14 @@ const moneyLessons=[
  {title:'Credit and BNPL',job:'Compare total costs',pain:'Small instalments hide total cost',gain:'Recognise fees and repayment obligations',q:'An item costs €100 upfront or four payments of €27. What is the total instalment cost?',options:['€100','€108','€27'],correct:1,why:'Four times €27 is €108, or €8 more than upfront. Compare total cost, fees and late-payment terms. This is an educational example, not a borrowing recommendation.'}
 ];
 function moneyState(){return state.money || (state.money={done:[],feedback:[],payer:'university',segment:'firstjob'});}
+const lifePaths={student:{label:"I'm a student",lesson:2,reason:"Understand how prices and interest affect your everyday money."},job:{label:"I'm starting my first job",lesson:0,reason:"Understand what actually reaches your account on payday."},flat:{label:"I'm preparing for my first flat",lesson:1,reason:"Prepare for rent, deposits and bills."}};
+function lifePicker(m){
+ const p=lifePaths[m.life];
+ return `<section class="card"><h2>Where are you in life?</h2><p>Choose what matters to you, or explore any lesson below.</p><div class="dash-badges">${Object.entries(lifePaths).map(([k,x])=>'<button class="btn '+(m.life===k?'':'ghost')+'" aria-pressed="'+(m.life===k)+'" data-act="lifePick" data-k="'+k+'">'+esc(x.label)+'</button>').join('')}</div>${p?`<p><b>Recommended for you: ${moneyLessons[p.lesson].title}</b></p><p>${p.reason}</p><button class="btn ghost" data-act="moneyLesson" data-k="${p.lesson}">Open recommended lesson</button>`:''}</section>`;
+}
 function renderMoney(){
  const m=moneyState(), i=view.lesson, l=moneyLessons[i];
- return `<p><button class="link" data-act="home">‹ Back</button></p><section class="intro"><h1>Money basics</h1><p class="lede">First salary. First flat. Learn through everyday decisions.</p></section><section class="card"><h2>${m.done.length} / 4 lessons completed</h2><div class="path" role="img" aria-label="${m.done.length} of 4 lessons"><div class="fill" style="width:${m.done.length*25}%"></div></div><div class="dash-badges">${moneyLessons.map((x,k)=>'<button class="btn ghost money-choice" data-act="moneyLesson" data-k="'+k+'">'+esc(x.title)+(m.done.includes(k)?' ✓':'')+'</button>').join('')}</div></section>
+ return `<p><button class="link" data-act="home">‹ Back</button></p><section class="intro"><h1>Money basics</h1><p class="lede">First salary. First flat. Learn through everyday decisions.</p></section>${lifePicker(m)}<section class="card"><h2>${m.done.length} / 4 lessons completed</h2><div class="path" role="img" aria-label="${m.done.length} of 4 lessons"><div class="fill" style="width:${m.done.length*25}%"></div></div><div class="dash-badges">${moneyLessons.map((x,k)=>'<button class="btn ghost money-choice" data-act="moneyLesson" data-k="'+k+'">'+esc(x.title)+(m.done.includes(k)?' ✓':'')+'</button>').join('')}</div></section>
  ${l?`<section class="card"><span class="model">Real-life scenario / ${i+1}</span><h2>${l.title}</h2><p>${l.q}</p><div class="dash-badges">${l.options.map((o,k)=>'<button class="btn ghost money-choice" data-act="moneyAnswer" data-k="'+k+'">'+esc(o)+'</button>').join('')}</div>${view.answer!==undefined?`<div class="warn" role="status"><b>${view.answer===l.correct?'Correct!':'Try again — learning takes practice.'}</b><p>${l.why}</p></div>`:''}</section>`:''}
  <section class="card"><h2>Apply what you learned</h2><p>Use your net income and essential expenses to explore a savings goal.</p><button class="btn" data-act="plan">Open savings planner</button></section>
 `;
@@ -1093,7 +1098,8 @@ function live(){
 
 /* ---------- actions ---------- */
 const acts = {
-  money(){view={name:'money',lesson:0};render(true);},
+  money(){const m=moneyState();view={name:'money',lesson:lifePaths[m.life]?.lesson??0};render(true);},
+  lifePick(b){const k=b.dataset.k;if(!lifePaths[k])return;moneyState().life=k;view={name:'money',lesson:lifePaths[k].lesson};save();render();},
   moneyLesson(b){view={name:'money',lesson:Number(b.dataset.k)};render(true);},
   moneyAnswer(b){const k=Number(b.dataset.k),i=view.lesson,m=moneyState();view.answer=k;if(k===moneyLessons[i].correct&&!m.done.includes(i)){m.done.push(i);state.plan.xp+=5;save();}render();},
   moneyFeedback(b){moneyState().feedback.push({kind:b.dataset.k});save();render();toast('Feedback saved on this device');},
