@@ -377,7 +377,18 @@ footer p{max-width:46em}
 #phoneQR{width:min(340px,90vw);border:1px solid var(--ink);background:var(--paper);color:var(--ink);padding:24px;border-radius:0}#phoneQR::backdrop{background:#001b4866}.phone-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.phone-head strong{font-family:var(--display);font-size:1.4em}#phoneQR .qr{margin:16px auto} .top-right{flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:600px){.top-right{gap:4px}.top-right .pill{padding-inline:8px}}
 .friend-track.own-track .fill{background:var(--deep-blue)}
-.card.game > .path > .fill{background:#FFFFFF}
+.card.game > .path{background:#FFFFFF}
+.card.game > .path > .fill{background:var(--success)}
+.card.game > .path > .me{left:clamp(20px,var(--goal-pct),calc(100% - 20px))!important}
+@media(max-width:600px){
+.top{flex-wrap:wrap;gap:8px}.top-right{max-width:100%;flex-wrap:wrap}.top-right .pill{min-height:44px}
+.home-evidence .stage,.home-idea .stage{padding-top:52px;padding-bottom:24px;min-height:0}
+.dash-badges{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.dash-badges .btn,.money-choice{min-width:0;white-space:normal;height:auto;min-height:44px;overflow-wrap:anywhere}
+.logrow input{min-width:0;width:100%}.logrow .btn{width:100%;white-space:normal}
+.card.game .lvl{flex-wrap:wrap}.friend-path-label{overflow-wrap:anywhere}
+#phoneQR{box-sizing:border-box;max-width:calc(100vw - 24px)}#phoneQR .qr{max-width:100%;height:auto}
+}
 </style>
 </head>
 <body>
@@ -1056,7 +1067,7 @@ function renderPlan(){
   <section class="card game">
     <div class="lvl"><span class="badge">${esc(lv.name)}</span><span><b>${p.xp}</b> XP</span><span>🔥 <b>${p.streak}</b> month${p.streak === 1 ? '' : 's'} on plan</span></div>
     <h2>${esc(p.name)}</h2>
-    <div class="path" role="img" aria-label="${pct}% of the goal saved">
+    <div class="path" style="--goal-pct:${pct}%" role="img" aria-label="${pct}% of the goal saved">
       <div class="fill" style="width:${pct}%"></div>
       ${[25,50,75,100].map(a => `<span class="stop${pct >= a ? ' hit' : ''}" style="left:${a}%"></span>`).join('')}
       <span class="me" style="left:${pct}%">${pct}%</span>
