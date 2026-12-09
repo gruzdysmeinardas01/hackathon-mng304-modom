@@ -261,6 +261,7 @@ dl.sum dd{margin:0}
 .reality.unrealistic .rm-label,.reality.risky .rm-label{color:var(--error)}
 .reality .big{color:var(--ink)}
 .reality .btn{margin-top:10px;height:auto;min-height:3.2em;padding:8px 14px;text-align:left}
+.count{font-variant-numeric:tabular-nums}
 .big .cur{font-family:var(--mono);font-style:normal;font-weight:700;font-size:.7em;margin-right:.05em}
 .editplan{font-size:.9em}
 .quick{margin:14px 0}
@@ -467,6 +468,7 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e
 let state = load();
 let view = {name:'home', step:0};
 let resetArmed = false;
+let lastSaved = null;
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -674,7 +676,7 @@ function renderHome(){
   </section>
   <div class="bleed">
     <div class="stage">
-      <p class="giant">68.3M</p>
+      <p class="giant"><span class="count" data-count="68.3" data-decimals="1" data-suffix="M">68.3M</span></p>
       <p class="cap">retail customers at Revolut by the end of 2025. 16 million joined that year, over 63% through word of mouth or referrals. CashDash turns that same word of mouth into saving together.</p>
       <p class="src">Revolut 2025 results, March 2026</p>
     </div>
@@ -918,7 +920,7 @@ function renderPlan(){
       ${[25,50,75,100].map(a => `<span class="stop${pct >= a ? ' hit' : ''}" style="left:${a}%"></span>`).join('')}
       <span class="me" style="left:${pct}%">${pct}%</span>
     </div>
-    <p class="big"><span class="cur">€</span>${fmt(p.saved)} <span class="muted">of €${fmt(p.target)}</span></p>
+    <p class="big"><span class="cur">€</span><span class="count" data-count="${p.saved}" data-from="${lastSaved === null ? 0 : lastSaved}" data-group="1">${fmt(p.saved)}</span>${(lastSaved = p.saved, '')} <span class="muted">of €${fmt(p.target)}</span></p>
     <p>${m === null ? '<strong>Set a monthly amount to see when you get there.</strong>' : m === 0 ? '<strong>Goal reached. Time to talk to the bank about the next step.</strong>' : `At €${fmt(p.monthly)} a month you reach it in <strong>${m} months</strong> (${when}).`}</p>
     <label for="logAmt">This month I saved (€)</label>
     <div class="logrow"><input type="number" inputmode="numeric" id="logAmt" value="${p.monthly}" min="0"><button class="btn" data-act="logMonth">Log this month</button></div>
@@ -954,6 +956,7 @@ function render(top){
   $('#app').innerHTML = view.name === 'home' ? renderHome() : view.name === 'step' ? renderStep() : view.name === 'plan' ? renderPlanArea() : renderResult();
   live();
   if(typeof revealify === 'function') revealify();
+  if(typeof countify === 'function') countify();
   if(top) window.scrollTo(0, 0);
 }
 function live(){
@@ -1054,6 +1057,23 @@ document.addEventListener('input', e => {
   save(); live();
 });
 
+
+
+/* Stats counter: ported from the user's React StatsCounter (framer-motion useInView once, margin -100px; spring without bounce over 1.5 s) */
+const countIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ countIO.unobserve(e.target); runCount(e.target); } }), {rootMargin:'-100px'}) : null;
+function runCount(el){
+  const to = Number(el.dataset.count) || 0, dec = Number(el.dataset.decimals || 0), suf = el.dataset.suffix || '', pre = el.dataset.prefix || '', dur = Number(el.dataset.duration || 1.5) * 1000;
+  const show = v => { const t = dec ? v.toFixed(dec) : (el.dataset.group ? Math.round(v).toLocaleString('en-GB') : String(Math.round(v))); el.textContent = pre + t + suf; };
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ show(to); return; }
+  const from = Number(el.dataset.from || 0), t0 = performance.now(), ease = x => 1 - Math.pow(1 - x, 4);
+  if(from === to){ show(to); return; }
+  const step = now => { const k = Math.min(1, (now - t0) / dur); show(from + (to - from) * ease(k)); if(k < 1) requestAnimationFrame(step); };
+  show(from); requestAnimationFrame(step);
+}
+function countify(){
+  if(!countIO) return;
+  document.querySelectorAll('.count:not([data-armed])').forEach(el => { el.dataset.armed = '1'; countIO.observe(el); });
+}
 
 /* intro card + scroll reveal */
 (function(){
