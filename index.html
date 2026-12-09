@@ -249,6 +249,17 @@ dl.sum dd{margin:0}
 .editplan{font-size:.95em}
 .quick{margin:14px 0}
 
+.board{list-style:none;padding:0;margin:12px 0}
+.board li{display:grid;grid-template-columns:28px 1fr 2fr 48px auto;gap:10px;align-items:center;padding:10px 8px;border-top:1px solid var(--border)}
+.board li.me{background:var(--light-blue);border-radius:10px;border-top-color:transparent}
+.board .rank{font-weight:800;color:var(--deep-blue)}
+.board .who{font-weight:600}
+.board .bar{height:8px;border-radius:999px;background:var(--light-blue);overflow:hidden}
+.board li.me .bar{background:var(--surface)}
+.board .bar span{display:block;height:100%;border-radius:999px;background:var(--primary-action)}
+.board .pct{font-weight:700;text-align:right}
+.board .streak{font-size:.8em;color:var(--text-secondary);white-space:nowrap}
+@media (max-width:520px){.board li{grid-template-columns:24px 1fr 44px;row-gap:4px}.board .bar{grid-column:2 / span 2;grid-row:2}.board .streak{display:none}}
 footer{padding:var(--py) 0 calc(var(--py) * 1.5);font-size:.85em;color:var(--text-secondary)}
 footer p{max-width:46em}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--deep-blue);color:var(--surface);height:46px;display:flex;align-items:center;padding:0 18px;border-radius:12px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s}
@@ -452,6 +463,7 @@ let state = load();
 let view = {name:'home', step:0};
 let resetArmed = false;
 let lastSaved = null;
+let introGone = false;
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -614,6 +626,9 @@ function balances(g){
 }
 function leaderboard(friends, me){
   return friends.concat(me && me.optIn ? [me] : []).filter(f => f.optIn).sort((a,b) => b.streak - a.streak || b.pct - a.pct);
+}
+function planBoard(friends, me){
+  return friends.filter(f => f.optIn).concat([Object.assign({}, me, {me:true})]).sort((a,b) => b.pct - a.pct || b.streak - a.streak);
 }
 function defaultSocial(){
   return {
@@ -936,6 +951,15 @@ function renderPlan(){
       <p class="muted">Built on: ${R.map(r => esc(meta(r.factor).short)).join(', ')}. ${esc(state.competitor)} cannot offer these in its app.</p>`
       : '<p class="muted">No bank strengths found yet. Finish step 2 to see rewards.</p>'}
   </section>
+  <section class="card">
+    <h2>You and your friends</h2>
+    <p class="muted">Ranked by how much of their own goal each person has reached, so a €1,000 phone and a €15,000 flat compete fairly. Only friends who share their progress are shown; amounts stay private.</p>
+    <ol class="board">${planBoard(state.social.friends, {name:'You', streak:p.streak, pct:pct}).map((f,k) => `<li class="${f.me ? 'me' : ''}">
+      <span class="rank">${k + 1}</span><span class="who">${esc(f.name)}</span>
+      <span class="bar" role="img" aria-label="${f.pct}% of goal"><span style="width:${f.pct}%"></span></span>
+      <span class="pct">${f.pct}%</span><span class="streak">${f.streak} mo streak</span></li>`).join('')}</ol>
+    <p><button class="link" data-act="tab" data-t="friends">Invite friends or save together</button></p>
+  </section>
   <p class="editplan"><button class="link" data-act="editPlan">Change goal, amount or deadline</button> · <button class="link" data-act="resetPlan">Start a new goal</button></p>
   <details class="card">
     <summary><strong>Find the money</strong> <span class="muted">(optional: how much to cut in each spending sector)</span></summary>
@@ -1086,12 +1110,21 @@ function countify(){
   const fit = () => { card.style.setProperty('--ud-full', (word.scrollWidth + 6) + 'px'); };
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { fit(); setTimeout(() => { card.classList.add('is-on'); intro.classList.add('played'); }, 450); });
   const go = () => { const t = document.querySelector('.wrap'); if(t) t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); };
+  const dismiss = () => {
+    if(introGone) return;
+    const h = intro.offsetHeight; introGone = true; intro.hidden = true;
+    window.scrollBy(0, -h);
+    window.removeEventListener('scroll', onScroll);
+  };
+  const onScroll = () => { if(intro.getBoundingClientRect().bottom <= 0) dismiss(); };
+  window.addEventListener('scroll', onScroll, {passive:true});
   card.addEventListener('click', go); document.getElementById('udHint').addEventListener('click', go);
 })();
 const revealIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); revealIO.unobserve(e.target); } }), {threshold:.12}) : null;
 function revealify(){
   const intro = document.getElementById('udIntro');
-  if(intro) intro.hidden = view.name !== 'home';
+  if(view.name !== 'home') introGone = true;
+  if(intro) intro.hidden = introGone;
   if(view.name !== 'home' || !revealIO) return;
   document.querySelectorAll('.top, #app > *').forEach(el => { if(!el.classList.contains('rv')){ el.classList.add('rv'); revealIO.observe(el); } });
 }

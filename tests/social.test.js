@@ -63,3 +63,20 @@ test('progress comparison is opt-in and ranks by consistency, not by money', () 
   const on = app.leaderboard(friends, { name: 'You', streak: 3, pct: 10, optIn: true });
   assert.deepStrictEqual(Array.from(on, x => x.name), ['Jonas', 'You', 'Ieva']);
 });
+
+test('my plan leaderboard: ranks by % of own goal, always includes me, hides friends who did not opt in', () => {
+  const app = loadApp();
+  const friends = [
+    { name: 'Ieva', streak: 4, pct: 38, optIn: true },
+    { name: 'Jonas', streak: 2, pct: 61, optIn: true },
+    { name: 'Lukas', streak: 1, pct: 75, optIn: false }
+  ];
+  const b = app.planBoard(friends, { name: 'You', streak: 3, pct: 45 });
+  assert.deepStrictEqual(Array.from(b, x => x.name), ['Jonas', 'You', 'Ieva']);
+});
+
+test('my plan leaderboard: equal % is decided by the longer streak', () => {
+  const app = loadApp();
+  const b = app.planBoard([{ name: 'Ana', streak: 6, pct: 40, optIn: true }], { name: 'You', streak: 2, pct: 40 });
+  assert.deepStrictEqual(Array.from(b, x => x.name), ['Ana', 'You']);
+});

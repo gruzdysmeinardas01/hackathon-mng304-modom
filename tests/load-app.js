@@ -16,7 +16,7 @@ function loadApp() {
   };
   vm.createContext(ctx);
   vm.runInContext(js + `
-;globalThis.app = {realityOf, realisticMonths, tierOf, perksFor, completeChallenge, groupProgress, contribute, balances, leaderboard, defaultSocial, requiredMonthly, savingsRate, cutPlan, monthsToGoal, levelOf, logMonth, rewards, defaultPlan, quadrant, setSegment, opportunities, entrantThreat, substituteThreat, warnings, verdict, example,
+;globalThis.app = {planBoard, realityOf, realisticMonths, tierOf, perksFor, completeChallenge, groupProgress, contribute, balances, leaderboard, defaultSocial, requiredMonthly, savingsRate, cutPlan, monthsToGoal, levelOf, logMonth, rewards, defaultPlan, quadrant, setSegment, opportunities, entrantThreat, substituteThreat, warnings, verdict, example,
   get state(){ return state; }};`, ctx);
   return ctx.app;
 }
