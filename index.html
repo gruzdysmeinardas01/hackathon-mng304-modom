@@ -336,21 +336,44 @@ footer p{max-width:46em}
 @media(prefers-reduced-motion:reduce){.card.game::after,.glow-board::after{animation:none}}
 
 .home-evidence .stage{margin-top:16px;overflow:visible}.home-evidence{margin-bottom:16px}
+
+.ud-intro{padding:clamp(20px,5vw,72px);padding-bottom:80px;background:radial-gradient(ellipse at 12% 25%,#2394fd20,transparent 55%)}
+.hero-layout{width:min(1120px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(32px,6vw,88px)}
+.hero-brand{min-width:0;display:grid;gap:14px}
+.hero-brand .ud-card{width:100%;height:auto;aspect-ratio:1.75;border-radius:0;transform:none}
+.hero-brand .ud-card:hover,.hero-brand .ud-card.is-on{transform:none}
+.hero-sample{background:var(--paper);border:1px solid var(--border);padding:16px 20px;display:grid;gap:10px}
+.hero-sample-top{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:clamp(9px,1.3vw,12px)}
+.hero-sample strong{font-family:var(--display);font-size:clamp(26px,4vw,48px);color:var(--deep-blue)}
+.hero-sample small{font-size:.5em;font-weight:400}
+.hero-track{height:9px;background:#2394fd22;border:1px solid #3399cc}
+.hero-track span{display:block;width:40%;height:100%;background:#2394fd}
+.hero-copy h1{font-family:var(--display);font-size:clamp(42px,6.6vw,96px);line-height:.98;margin:18px 0;color:var(--deep-blue);letter-spacing:-.04em}
+.hero-copy p{max-width:38ch;line-height:1.6}
+.hero-kicker,.hero-note{font-family:var(--mono);font-size:.75em}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 12px}
+.hero-actions .btn{white-space:normal;height:auto;min-height:44px}
+.ud-hint{opacity:1;transition:none;min-height:44px}
+@media(max-width:700px){.hero-layout{grid-template-columns:1fr;gap:24px}.hero-copy{grid-row:1}.hero-brand .ud-card{aspect-ratio:2.4}.hero-copy h1{font-size:clamp(42px,10vw,64px)}.hero-actions{margin:16px 0 8px}.hero-sample{padding:12px 16px}.ud-intro{min-height:100svh}.hero-brand .ud-logo{font-size:32px}}
+@media(prefers-reduced-motion:reduce){.ud-hint::after{animation:none}}
 </style>
 </head>
 <body>
 <section class="ud-intro" id="udIntro" aria-label="CashDash by MODOM">
   <!-- From Uiverse.io by Smit-Prajapati - https://uiverse.io/Smit-Prajapati/spicy-rat-83
        MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati) -->
+  <div class="hero-layout"><div class="hero-brand">
   <button class="ud-card" id="udCard" aria-label="CashDash by MODOM. Go to the page">
     <span class="ud-border"></span>
     <span class="ud-content">
       <span class="ud-logo"><span class="ud-word" id="udWord">CashDash</span><span class="ud-trail"></span></span>
       <span class="ud-logo-bottom-text">BY MODOM</span>
     </span>
-    <span class="ud-bottom-text">saving, together</span>
+    <span class="ud-bottom-text">learn · plan · save</span>
   </button>
-  <button class="ud-hint" id="udHint">Scroll down</button>
+  <div class="hero-sample" aria-label="Illustrative savings progress"><div class="hero-sample-top"><span>YOUR NEXT GOAL</span><span>EXAMPLE</span></div><strong>€320 <small>/ €800</small></strong><div class="hero-track"><span></span></div><div class="hero-sample-top"><span>40% saved</span><span>At your own pace</span></div></div></div>
+  <div class="hero-copy"><span class="hero-kicker">■ MONEY BASICS FOR REAL LIFE</span><h1>Make money<br>make sense.</h1><p>First salary. First flat. Your next goal. Learn the basics and build a savings plan that fits your life.</p><div class="hero-actions"><button class="btn" data-act="plan">Start saving</button><button class="btn ghost" data-act="money">Learn money basics</button></div><p class="hero-note">No sign-up. No bank connection.</p></div></div>
+  <button class="ud-hint" id="udHint">Explore CashDash</button>
 </section>
 <div class="wrap">
   <header class="top">
@@ -360,7 +383,7 @@ footer p{max-width:46em}
   <main id="app"></main>
   <footer>
     <div class="crossrow" aria-hidden="true"><span class="cross"></span><span class="cross"></span><span class="cross"></span><span class="cross"></span><span class="mono">MODOM · MNG304</span></div>
-    <p>The bank, the people and the ratings in this app are invented example data for a student hackathon. The Revolut figures come from Revolut's 2025 results (March 2026).</p>
+    <p>Illustrative examples. Your entries stay on this device. No real money is moved.</p>
   </footer>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -732,7 +755,7 @@ function renderF4(){
 }
 function renderHome(){
  const m=moneyState(),p=state.plan;
- return `<section class="intro"><h1>Make money make sense.</h1><p class="lede">Learn the basics. Make a plan. Save at your own pace.</p></section>
+ return `<section class="intro"><h1>Your money. Your next step.</h1></section>
  <section class="card"><span class="model">Save</span><h2>${p.setupDone?esc(p.name):'Your next goal'}</h2><p>${p.setupDone?'€'+fmt(p.saved)+' of €'+fmt(p.target)+' saved':'Make a savings plan that fits your life.'}</p>${p.setupDone?'<div class="path small" role="img" aria-label="'+progress(p)+'% saved"><div class="fill" style="width:'+progress(p)+'%"></div></div>':''}<button class="btn" data-act="plan">${p.setupDone?'My plan':'Create a goal'}</button></section>
  <section class="card"><span class="model">Learn</span><h2>Money basics</h2><p>Salary, rent, savings and credit — four short real-life lessons.</p><p class="muted">${m.done.length} of 4 completed</p><button class="btn" data-act="money">${m.done.length?'Continue learning':'Start learning'}</button></section>
  <section class="bleed home-evidence" aria-label="Why CashDash exists"><div class="stage glow-board"><p class="giant"><span class="count" data-count="56" data-suffix="%">56%</span></p><p class="cap">According to Deloitte’s Gen Z Survey, 56% of Gen Zs live paycheck to paycheck and cost of living has been their top financial worry for five straight years—which is why our app focuses on small, step-by-step course corrections instead of unrealistic monthly budgets.</p><p class="src">Source: Deloitte’s Gen Z Survey</p></div></section>
