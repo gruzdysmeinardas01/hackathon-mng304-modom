@@ -265,6 +265,9 @@ table.cats{width:100%;border-collapse:collapse;margin-top:8px}
 .reality.unrealistic .rm-label{color:var(--red)}
 .reality .btn{margin-top:10px}
 .editplan{font-size:.9em}
+.wz-count{font-family:var(--mono);font-size:.75em;text-transform:uppercase;margin:18px 0 0}
+.wz h2{margin-bottom:6px}
+.quick{margin:14px 0}
 footer{padding:var(--py) 0 calc(var(--py) * 1.5);font-size:.875em;color:var(--muted)}
 footer p{max-width:44em}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--muted);color:var(--paper);height:3.2em;display:flex;align-items:center;padding:0 1.4em;border-radius:6.25em;font-size:.875em;font-weight:500;text-transform:uppercase;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -276,7 +279,7 @@ footer p{max-width:44em}
 <div class="wrap">
   <header class="top">
     <button class="brand" data-act="home" aria-label="CashDash, back to the start"><span class="mark" aria-hidden="true"><i></i><i></i></span>CashDash</button>
-    <div class="top-right"><span class="pill light">Example data <i></i><i></i></span><button class="pill dark" data-act="goto" data-step="0">Start <i></i></button></div>
+    <div class="top-right"><span class="pill light">Example data <i></i><i></i></span><button class="pill dark" data-act="plan">Start a goal <i></i></button></div>
   </header>
   <main id="app"></main>
   <footer>
@@ -484,7 +487,7 @@ function verdict(s){
 }
 
 function defaultPlan(){
-  const p = {goal:'flat', name:GOALS.flat.name, target:15000, saved:500, months:36, income:1400, essentials:810, setupDone:false, mode:'solo', cats:DEFAULT_CATS.map(c => ({...c})), monthly:0, streak:0, xp:0, log:[]};
+  const p = {goal:'flat', name:GOALS.flat.name, target:15000, saved:500, months:36, income:1400, essentials:810, free:590, setupDone:false, mode:'solo', cats:DEFAULT_CATS.map(c => ({...c})), monthly:0, streak:0, xp:0, log:[]};
   p.monthly = requiredMonthly(p);
   return p;
 }
@@ -499,8 +502,9 @@ function realityOf(need, free){
   const pct = Math.round(need / free * 100);
   return {key: pct <= 30 ? 'realistic' : pct <= 60 ? 'stretch' : pct <= 100 ? 'risky' : 'unrealistic', pct};
 }
+function freeOf(p){ return p.free !== undefined ? p.free : p.income - p.essentials; }
 function realisticMonths(p){
-  const left = Math.max(0, p.target - p.saved), free = p.income - p.essentials;
+  const left = Math.max(0, p.target - p.saved), free = freeOf(p);
   if(left === 0) return 0;
   if(!(free > 0)) return null;
   return Math.ceil(left / (free * 0.6));
@@ -623,24 +627,24 @@ function mapHTML(s){
 function renderHome(){
   return `
   <section class="intro">
-    <h1>Win young customers without copying the app</h1>
+    <h1>Save for what you want. Alone or with friends.</h1>
   </section>
   <div class="bleed">
     <div class="stage">
       <p class="giant">68.3M</p>
-      <p class="cap">retail customers at Revolut by the end of 2025. 16 million joined that year, over 63% through word of mouth or referrals.</p>
+      <p class="cap">retail customers at Revolut by the end of 2025. 16 million joined that year, over 63% through word of mouth or referrals. CashDash turns that same word of mouth into saving together.</p>
       <p class="src">Revolut 2025 results, March 2026</p>
     </div>
     <div class="crossrow" aria-hidden="true"><span class="cross"></span><span class="cross"></span><span class="cross"></span><span class="cross"></span><span class="mono">Scroll to explore</span></div>
   </div>
   <section class="split">
-    <p class="lede">Young people open their first account in a fintech app. CashDash helps a traditional bank find what it can offer them that the app cannot copy.</p>
-    <div class="acts"><button class="btn" data-act="goto" data-step="0">Start with ${esc(state.bank)}</button>
-    ${state.idea.title ? '<button class="btn ghost" data-act="result">See the opportunity card</button>' : ''}
-    <button class="btn ghost" data-act="plan">Try the customer side</button></div>
+    <p class="lede">Three questions and your plan is ready: what you are saving for, what is left each month, and by when. CashDash tells you if it is realistic. Save alone or with friends, and everyone keeps their own money.</p>
+    <div class="acts"><button class="btn" data-act="plan">Start a goal</button>
+    <button class="btn ghost" data-act="goto" data-step="0">For the bank team: why it wins</button>
+    ${state.idea.title ? '<button class="btn ghost" data-act="result">See the opportunity card</button>' : ''}</div>
   </section>
   <section class="card how">
-    <h2>Four steps, four course models</h2>
+    <h2>For the bank team: four steps, four course models</h2>
     <ol>${STEPS.map(s => `<li><strong>${s.title}</strong><span>${s.model}</span></li>`).join('')}</ol>
   </section>
   <details class="card">
@@ -816,7 +820,7 @@ function renderXP(){
 }
 function monthName(m){ return new Date(new Date().getFullYear(), new Date().getMonth() + m, 1).toLocaleDateString('en-GB', {month:'long', year:'numeric'}); }
 function realityHTML(p){
-  const need = requiredMonthly(p) || 0, free = p.income - p.essentials, r = realityOf(need, free), early = realisticMonths(p);
+  const need = requiredMonthly(p) || 0, free = freeOf(p), r = realityOf(need, free), early = realisticMonths(p);
   return `<div class="reality ${r.key}">
       <div class="rm-top"><span class="rm-label">${REALITY[r.key].label}</span><span class="rm-pct">${r.pct === null ? '' : r.pct + '% of what is left'}</span></div>
       <div class="rm-bar" role="img" aria-label="Reality meter: ${REALITY[r.key].label}"><span class="rm-z z1"></span><span class="rm-z z2"></span><span class="rm-z z3"></span><span class="rm-dot" style="left:${Math.min(100, r.pct === null ? 100 : r.pct)}%"></span></div>
@@ -826,48 +830,30 @@ function realityHTML(p){
     </div>`;
 }
 function renderWizard(){
-  const p = state.plan, w = view.wstep || 0, free = p.income - p.essentials;
-  const steps = ['Goal', 'Your month', 'Deadline', 'Your plan'];
-  const dots = `<ol class="wz-steps" aria-label="Setup steps">${steps.map((t,k) => `<li class="${k < w ? 'done' : k === w ? 'now' : ''}">${k + 1}. ${t}</li>`).join('')}</ol>`;
+  const p = state.plan, w = view.wstep || 0;
+  const dots = `<p class="wz-count">Question ${w + 1} of 3</p>`;
   let body = '';
   if(w === 0) body = `
     <h2>What are you saving for?</h2>
     <div class="goalpick" role="radiogroup" aria-label="Goal">${Object.entries(GOALS).map(([k,g]) => `<label><input type="radio" name="wgoal" value="${k}" ${p.goal === k ? 'checked' : ''}><span><b>${g.name}</b>€${fmt(g.target)}</span></label>`).join('')}</div>
-    <div class="grid2">
-      <div><label for="wTarget">Amount (€)</label><input type="number" inputmode="numeric" id="wTarget" data-w="target" value="${p.target}"></div>
-      <div><label for="wSaved">Already saved (€)</label><input type="number" inputmode="numeric" id="wSaved" data-w="saved" value="${p.saved}"></div>
-    </div>`;
+    <label for="wTarget">Amount (€)</label><input type="number" inputmode="numeric" id="wTarget" data-w="target" value="${p.target}">`;
   if(w === 1) body = `
-    <h2>Your month</h2>
-    <p class="muted">Two numbers are enough. You can fine-tune by sector later.</p>
-    <div class="grid2">
-      <div><label for="wIncome">Income after tax (€)</label><input type="number" inputmode="numeric" id="wIncome" data-w="income" value="${p.income}"></div>
-      <div><label for="wEss">Essentials (€) <span class="hint">rent, bills, food, transport</span></label><input type="number" inputmode="numeric" id="wEss" data-w="essentials" value="${p.essentials}"></div>
-    </div>
-    <p class="left" id="wz-left">Left after essentials: <b>€${fmt(Math.max(0, free))}</b> a month</p>`;
+    <h2>How much is left each month after rent and bills?</h2>
+    <div class="seg2 quick" role="radiogroup" aria-label="Money left each month">${[200,400,600,800].map(v => `<label><input type="radio" name="wfree" value="${v}" ${freeOf(p) === v ? 'checked' : ''}><span>€${v}</span></label>`).join('')}</div>
+    <label for="wFree">Or type it (€)</label><input type="number" inputmode="numeric" id="wFree" data-w="free" value="${freeOf(p)}">`;
   if(w === 2) body = `
     <h2>By when?</h2>
     <label for="wMonths">In <output id="wMonthsOut">${p.months} months</output></label>
     <input type="range" id="wMonths" data-w="months" min="1" max="72" step="1" value="${Math.min(72, Math.max(1, p.months))}" class="wz-range">
-    <div id="wz-out">${realityHTML(p)}</div>`;
-  if(w === 3){ const need = requiredMonthly(p) || 0, r = realityOf(need, free); body = `
-    <h2>Your plan</h2>
-    <dl class="sum">
-      <dt>Goal</dt><dd>${esc(p.name)}, €${fmt(p.target)}</dd>
-      <dt>Save</dt><dd>€${fmt(need)} a month until ${monthName(p.months)}</dd>
-      <dt>Reality</dt><dd><span class="q ${r.key === 'realistic' ? 'win' : r.key === 'stretch' ? 'extra' : 'basics'}">${REALITY[r.key].label}</span> ${r.pct === null ? '' : r.pct + '% of what is left after essentials'}</dd>
-    </dl>
-    <p style="font-weight:500;margin-top:16px">Save alone or with friends?</p>
-    <div class="seg2" role="radiogroup" aria-label="Save alone or with friends"><label><input type="radio" name="wmode" value="solo" ${p.mode !== 'group' ? 'checked' : ''}><span>Just me</span></label><label><input type="radio" name="wmode" value="group" ${p.mode === 'group' ? 'checked' : ''}><span>With friends</span></label></div>
-    <p class="muted">${p.mode === 'group' ? 'Each friend saves into their own pot; nobody can move anyone else\'s money.' : 'You can invite friends later.'}</p>`; }
+    <div id="wz-out">${realityHTML(p)}</div>
+    <div class="seg2" role="radiogroup" aria-label="Save alone or with friends" style="margin-top:16px"><label><input type="radio" name="wmode" value="solo" ${p.mode !== 'group' ? 'checked' : ''}><span>Just me</span></label><label><input type="radio" name="wmode" value="group" ${p.mode === 'group' ? 'checked' : ''}><span>With friends</span></label></div>`;
   return `
   <p><button class="link" data-act="home">‹ Back</button></p>
-  <section class="intro"><h1>New goal</h1></section>
   ${dots}
   <section class="card wz">${body}</section>
   <div class="nav">
     ${w > 0 ? '<button class="btn ghost" data-act="wprev">Back</button>' : ''}
-    ${w < 3 ? '<button class="btn" data-act="wnext">Next</button>' : '<button class="btn" data-act="wstart">Start saving</button>'}
+    ${w < 2 ? '<button class="btn" data-act="wnext">Next</button>' : '<button class="btn" data-act="wstart">Start saving</button>'}
   </div>`;
 }
 function renderPlan(){
@@ -973,7 +959,7 @@ const acts = {
   useMonths(b){ state.plan.months = Number(b.dataset.m); save(); render(); toast('Deadline moved to ' + monthName(state.plan.months)); },
   resetPlan(){ state.plan = defaultPlan(); view.wstep = 0; save(); render(true); },
   editPlan(){ state.plan.setupDone = false; view.wstep = 0; save(); render(true); },
-  wnext(){ view.wstep = Math.min(3, (view.wstep || 0) + 1); render(true); },
+  wnext(){ view.wstep = Math.min(2, (view.wstep || 0) + 1); render(true); },
   wprev(){ view.wstep = Math.max(0, (view.wstep || 0) - 1); render(true); },
   wstart(){ const p = state.plan; p.setupDone = true; p.monthly = requiredMonthly(p) || 0; save(); view.tab = p.mode === 'group' ? 'friends' : 'plan'; render(true); toast(p.mode === 'group' ? 'Goal started. Invite your friends below.' : 'Goal started. First deposit?'); },
   reset(){
@@ -998,7 +984,8 @@ document.addEventListener('input', e => {
   else if(d.i){ state.idea[d.i] = el.value; }
   else if(el.name === 'share'){ state.idea.shareable = el.value === 'yes'; }
   else if(el.name === 'wgoal'){ const g = GOALS[el.value], p = state.plan; if(p.goal !== el.value) p.saved = 0; p.goal = el.value; p.name = g.name; p.target = g.target; save(); render(); return; }
-  else if(el.name === 'wmode'){ state.plan.mode = el.value; save(); render(); return; }
+  else if(el.name === 'wfree'){ state.plan.free = Number(el.value); save(); render(); return; }
+  else if(el.name === 'wmode'){ state.plan.mode = el.value; save(); return; }
   else if(d.w){
     const p = state.plan; p[d.w] = Number(el.value) || 0; save();
     if(d.w === 'months'){ $('#wMonthsOut').textContent = p.months + ' months'; $('#wz-out').innerHTML = realityHTML(p); }

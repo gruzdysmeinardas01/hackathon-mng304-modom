@@ -26,3 +26,8 @@ test('a new plan starts in the guided setup with essentials of €810', () => {
   assert.strictEqual(p.setupDone, false);
   assert.strictEqual(p.essentials, 810);
 });
+
+test('one question is enough: €590 left after bills gives the same 41-month realistic deadline', () => {
+  const app = loadApp();
+  assert.strictEqual(app.realisticMonths({ target: 15000, saved: 500, free: 590 }), 41);
+});
