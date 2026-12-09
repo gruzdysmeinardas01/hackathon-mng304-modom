@@ -69,7 +69,7 @@ summary strong{font-weight:700}
 /* hero */
 .intro{padding:calc(var(--py) * .4) 0 4px}
 @media (min-width:1000px){.intro{margin-left:calc(-.22 * (100vw - 2 * var(--px)));width:calc(100vw - 2 * var(--px))}}
-.intro::before{content:"\25A0  Milestone savings by a bank you know";display:block;font-family:var(--mono);font-size:.85em;text-transform:uppercase;margin-bottom:10px;white-space:pre}
+.intro::before{content:"\25A0  Learn • plan • save";display:block;font-family:var(--mono);font-size:.85em;text-transform:uppercase;margin-bottom:10px;white-space:pre}
 .lede{max-width:36em;margin:0}
 .fact{font-family:var(--mono);font-size:.8em;text-transform:uppercase}
 .stage{position:relative;margin:var(--py) 0 0;border:1px solid var(--ink);background:radial-gradient(60% 80% at 25% 30%,#2394FD99,transparent 70%),radial-gradient(50% 70% at 80% 70%,#2B9CC299,transparent 70%),var(--deep-blue);color:var(--surface);border-color:var(--deep-blue);padding:52px clamp(20px,4vw,48px) clamp(24px,4vw,48px);overflow:hidden}
@@ -347,7 +347,7 @@ footer p{max-width:46em}
 <div class="wrap">
   <header class="top">
     <button class="brand" data-act="home" aria-label="CashDash, back to the start"><span class="mark" aria-hidden="true"><i></i><i></i></span>CashDash</button>
-    <div class="top-right"><span class="pill light">Example data <i></i><i></i></span><button class="pill dark" data-act="plan">Start a goal <i></i></button></div>
+    <div class="top-right"><button class="pill dark" data-act="money">Learn</button><button class="pill dark" data-act="plan">My plan</button></div>
   </header>
   <main id="app"></main>
   <footer>
@@ -709,7 +709,7 @@ function renderMoney(){
  return `<p><button class="link" data-act="home">‹ Back</button></p><section class="intro"><h1>Money basics</h1><p class="lede">First salary. First flat. Learn through everyday decisions.</p></section><section class="card"><h2>${m.done.length} / 4 lessons completed</h2><div class="path" role="img" aria-label="${m.done.length} of 4 lessons"><div class="fill" style="width:${m.done.length*25}%"></div></div><div class="dash-badges">${moneyLessons.map((x,k)=>'<button class="btn ghost money-choice" data-act="moneyLesson" data-k="'+k+'">'+esc(x.title)+(m.done.includes(k)?' ✓':'')+'</button>').join('')}</div></section>
  ${l?`<section class="card"><span class="model">Real-life scenario / ${i+1}</span><h2>${l.title}</h2><p>${l.q}</p><div class="dash-badges">${l.options.map((o,k)=>'<button class="btn ghost money-choice" data-act="moneyAnswer" data-k="'+k+'">'+esc(o)+'</button>').join('')}</div>${view.answer!==undefined?`<div class="warn" role="status"><b>${view.answer===l.correct?'Correct!':'Try again — learning takes practice.'}</b><p>${l.why}</p></div>`:''}</section>`:''}
  <section class="card"><h2>Apply what you learned</h2><p>Use your net income and essential expenses to explore a savings goal.</p><button class="btn" data-act="plan">Open savings planner</button></section>
- <section class="card"><h2>Help us improve</h2><p>Was this lesson useful? Optional anonymous feedback stays on this device.</p><div class="nav"><button class="btn ghost" data-act="moneyFeedback" data-k="useful">Useful</button><button class="btn ghost" data-act="moneyFeedback" data-k="unclear">Needs improvement</button></div><label for="moneyNote">What could be clearer? (optional; no personal details)</label><textarea id="moneyNote" maxlength="300"></textarea><button class="btn ghost" data-act="moneyNote">Save feedback locally</button><p class="muted">${m.feedback.length} local feedback entries. Not a verified user study.</p></section>`;
+`;
 }
 function renderF4(){
  const m=moneyState();
@@ -722,31 +722,13 @@ function renderF4(){
  <section class="card"><h2>Rapid prototyping</h2><p>Test task: ask a real participant to finish the first salary lesson without help, explain net pay, and open the planner. Record completion, confusion and feedback; revise and retest.</p><p>Local prototype feedback: ${m.feedback.length} entries; useful: ${m.feedback.filter(x=>x.kind==='useful').length}; needs improvement: ${m.feedback.filter(x=>x.kind==='unclear').length}.</p><p class="muted">These counts are local interactions, not verified research participants.</p></section>`;
 }
 function renderHome(){
-  return `
-  <section class="intro">
-    <h1>Money basics nobody taught us.</h1>
-  </section>
-  <div class="bleed">
-    <div class="stage">
-      <p class="giant"><span class="count" data-count="56" data-suffix="%">56%</span></p>
-      <p class="cap">According to Deloitte’s Gen Z Survey, 56% of Gen Zs live paycheck to paycheck and cost of living has been their top financial worry for five straight years—which is why our app focuses on small, step-by-step course corrections instead of unrealistic monthly budgets.</p>
-      <p class="src">Source: Deloitte’s Gen Z Survey</p>
-    </div>
-    <div class="crossrow" aria-hidden="true"><span class="cross"></span><span class="cross"></span><span class="cross"></span><span class="cross"></span><span class="mono">Scroll to explore</span></div>
-  </div>
-  <section class="split">
-    <p class="lede">Learn how salary, rent, interest and credit work through short real-life scenarios. Then apply what you learn to a realistic savings goal.</p>
-    <div class="acts"><button class="btn" data-act="money">Learn money basics</button><button class="btn ghost" data-act="plan">Start a goal</button><button class="btn ghost" data-act="dashDemo">Live demo</button>
-    
-    </div>
-  </section>
-  <details class="card">
-    <summary><strong>Open on another phone</strong></summary>
-    <p class="muted">Scan to open CashDash. Each phone keeps its own data.</p>
-    <img class="qr" width="180" height="180" alt="QR code linking to this app" src="https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=8&data=${encodeURIComponent(location.origin + location.pathname)}">
-  </details>
-  <p><button class="link" data-act="reset">${resetArmed ? 'Tap again to reset everything' : 'Reset to example data'}</button></p>`;
+ const m=moneyState(),p=state.plan;
+ return `<section class="intro"><h1>Make money make sense.</h1><p class="lede">Learn the basics. Make a plan. Save at your own pace.</p></section>
+ <section class="card"><span class="model">Learn</span><h2>Money basics</h2><p>Salary, rent, savings and credit — four short real-life lessons.</p><p class="muted">${m.done.length} of 4 completed</p><button class="btn" data-act="money">${m.done.length?'Continue learning':'Start learning'}</button></section>
+ <section class="card"><span class="model">Save</span><h2>${p.setupDone?esc(p.name):'Your next goal'}</h2><p>${p.setupDone?'€'+fmt(p.saved)+' of €'+fmt(p.target)+' saved':'Make a savings plan that fits your life.'}</p>${p.setupDone?'<div class="path small" role="img" aria-label="'+progress(p)+'% saved"><div class="fill" style="width:'+progress(p)+'%"></div></div>':''}<button class="btn" data-act="plan">${p.setupDone?'My plan':'Create a goal'}</button></section>
+ <details class="card"><summary>About CashDash</summary><p>Practice with fictional examples. Your entries stay on this device. No real money is moved.</p><p><button class="link" data-act="dashDemo">Try the sample journey</button></p><p><button class="link" data-act="reset">${resetArmed?'Tap again to reset everything':'Reset local data'}</button></p></details>`;
 }
+
 function step0(){
   return `
     <label for="persona">One real person from this group <span class="hint">(no full names)</span></label>
@@ -843,7 +825,7 @@ function renderResult(){
 
 function tabsHTML(){
   const t = view.tab || 'plan';
-  return `<div class="tabs" role="tablist">${[['plan','My plan'],['friends','Friends'],['xp','XP & perks']].map(([k,l]) => `<button role="tab" aria-selected="${t === k}" class="${t === k ? 'on' : ''}" data-act="tab" data-t="${k}">${l}</button>`).join('')}</div>`;
+  return `<div class="tabs" role="tablist">${[['plan','My plan']].map(([k,l]) => `<button role="tab" aria-selected="${t === k}" class="${t === k ? 'on' : ''}" data-act="tab" data-t="${k}">${l}</button>`).join('')}</div>`;
 }
 function renderFriends(){
   const S = state.social, p = state.plan;
@@ -992,7 +974,7 @@ function dashExtras(p){
   const suggested = Math.min(left, Math.floor(available * .3));
   const months = suggested > 0 ? Math.ceil(left/suggested) : null;
   const badges = [[logs.length>0,'First check-in'],[pct>=25,'Quarter reached'],[pct>=50,'Halfway there'],[pct>=75,'Almost there'],[pct>=100,'Goal complete']];
-  return `<section class="card dash-extra"><h2>CashDash AI</h2><p class="muted">Smart savings assistant · rule-based demo, not connected to a bank or AI service.</p>
+  return `<section class="card dash-extra"><h2>Next steps</h2><p class="muted">Savings estimate · calculated on this device.</p>
   <p>${left===0?'Your goal is complete.': 'Remaining: €'+fmt(left)+'.'}</p>
   <p>${left===0?'Take time to celebrate.':suggested>0?'An optional example contribution is €'+fmt(suggested)+' per month. At that pace: '+months+' months ('+monthName(months)+').':'No spare budget is shown. It is fine to pause or extend your deadline.'}</p>
   <p class="muted">Keep essentials and an emergency buffer covered first. Estimates assume unchanged income and costs; skipping a month is fine.</p>
@@ -1008,7 +990,7 @@ function renderPlan(){
   <p><button class="link" data-act="home">‹ Back</button></p>
   <section class="intro">
     <h1>My plan</h1>
-    <p class="lede">The customer side of the idea: a young person sets one money goal, saves a bit every month and levels up. The rewards are things only ${esc(state.bank)} can give, taken from the "Win here" strengths in step 4.</p>
+    <p class="lede">See your progress and adjust your plan whenever life changes.</p>
   </section>
   <section class="card game">
     <div class="lvl"><span class="badge">${esc(lv.name)}</span><span><b>${p.xp}</b> XP</span><span>🔥 <b>${p.streak}</b> month${p.streak === 1 ? '' : 's'} on plan</span></div>
@@ -1019,39 +1001,16 @@ function renderPlan(){
       <span class="me" style="left:${pct}%">${pct}%</span>
     </div>
     <p class="big"><span class="cur">€</span><span class="count" data-count="${p.saved}" data-from="${lastSaved === null ? 0 : lastSaved}" data-group="1">${fmt(p.saved)}</span>${(lastSaved = p.saved, '')} <span class="muted">of €${fmt(p.target)}</span></p>
-    <p>${m === null ? '<strong>Set a monthly amount to see when you get there.</strong>' : m === 0 ? '<strong>Goal reached. Time to talk to the bank about the next step.</strong>' : `At €${fmt(p.monthly)} a month you reach it in <strong>${m} months</strong> (${when}).`}</p>
+    <p>${m === null ? '<strong>Set a monthly amount to see when you get there.</strong>' : m === 0 ? '<strong>Goal reached.</strong>' : `At €${fmt(p.monthly)} a month you reach it in <strong>${m} months</strong> (${when}).`}</p>
     <label for="logAmt">This month I saved (€)</label>
-    <div class="logrow"><input type="number" inputmode="numeric" id="logAmt" value="${p.monthly}" min="0"><button class="btn" data-act="logMonth">Log this month</button></div>
-    <p class="muted">Save at least €${fmt(p.monthly)} to keep your streak. Each month on plan gives more XP.</p>
+    <div class="logrow"><input type="number" inputmode="numeric" id="logAmt" placeholder="0" min="0"><button class="btn" data-act="logMonth">Log this month</button></div>
+    <p class="muted">Log what you actually saved. It is fine to save less or skip a month.</p>
   </section>
   ${dashCorrection(p)}
   ${dashExtras(p)}
-  <section class="card">
-    <h2>Rewards from ${esc(state.bank)}</h2>
-    ${R.length ? `<ul class="rewards">${R.map(r => `<li class="${r.unlocked ? 'on' : ''}"><span class="at">${r.at}%</span><span>${esc(r.text)}</span><span class="st">${r.unlocked ? 'Unlocked' : 'Locked'}</span></li>`).join('')}</ul>
-      <p class="muted">Built on: ${R.map(r => esc(meta(r.factor).short)).join(', ')}. ${esc(state.competitor)} cannot offer these in its app.</p>`
-      : '<p class="muted">No bank strengths found yet. Finish step 2 to see rewards.</p>'}
-  </section>
-  <section class="card">
-    <h2>You and your friends</h2>
-    <p class="muted">Ranked by how much of their own goal each person has reached, so a €1,000 phone and a €15,000 flat compete fairly. Only friends who share their progress are shown; amounts stay private.</p>
-    <ol class="board">${planBoard(state.social.friends, {name:'You', streak:p.streak, pct:pct}).map((f,k) => `<li class="${f.me ? 'me' : ''}">
-      <span class="rank">${k + 1}</span><span class="who">${esc(f.name)}</span>
-      <span class="bar" role="img" aria-label="${f.pct}% of goal"><span style="width:${f.pct}%"></span></span>
-      <span class="pct">${f.pct}%</span><span class="streak">${f.streak} mo streak</span></li>`).join('')}</ol>
-    <p><button class="link" data-act="tab" data-t="friends">Invite friends or save together</button></p>
-  </section>
+  <details class="card"><summary>Friends’ progress (optional)</summary><p class="muted">Fictional friends for this demo. Progress is personal, not a race.</p><ol class="board">${state.social.friends.filter(f=>f.optIn).map(f=>`<li><span class="who">${esc(f.name)}</span><span class="bar" role="img" aria-label="${f.pct}% saved"><span style="width:${f.pct}%"></span></span><span class="pct">${f.pct}%</span></li>`).join('')}</ol></details>
   <p class="editplan"><button class="link" data-act="editPlan">Change goal, amount or deadline</button> · <button class="link" data-act="resetPlan">Start a new goal</button></p>
-  <details class="card">
-    <summary><strong>Find the money</strong> <span class="muted">(optional: how much to cut in each spending sector)</span></summary>
-    <table class="cats"><thead><tr><th>Sector</th><th>Now (€)</th><th>Cut</th><th>New (€)</th></tr></thead>
-    <tbody>${p.cats.map((c,k) => { const x = cp.cuts[k]; return `<tr>
-      <td>${esc(c.name)}<br><small class="muted">${c.maxCut ? 'can cut up to ' + Math.round(c.maxCut * 100) + '%' : 'fixed'}</small></td>
-      <td><input type="number" inputmode="numeric" aria-label="${esc(c.name)} per month in euros" data-cat="${k}" value="${c.amount}"></td>
-      <td class="cut">${x.cut ? `−${x.pct}%<br><small>−€${fmt(x.cut)}</small>` : '<span class="muted">–</span>'}</td>
-      <td>€${fmt(c.amount - x.cut)}</td></tr>`; }).join('')}</tbody></table>
-    <p class="muted">${!cp.feasible ? `Even with the biggest cuts this goal needs at least ${cp.minMonths} months.` : cp.gap ? `Cut the sectors above by the % shown to free the missing €${fmt(cp.gap)} a month.` : 'No cuts needed: your spending already leaves enough.'}</p>
-  </details>`;
+  `;
 }
 
 function renderPlanArea(){
