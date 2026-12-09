@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CashDash: win young customers without copying the app</title>
-<meta name="description" content="A bank team finds where it can win young customers that fintech apps cannot copy, step by step with the course models.">
+<title>CashDash: Money basics nobody taught us</title>
+<meta name="description" content="Learn practical money basics and build a realistic savings plan.">
 <meta name="theme-color" content="#F5F9FF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='11' width='14' height='10' rx='5' fill='%236B4EFF'/%3E%3Crect x='16' y='11' width='14' height='10' rx='5' fill='%230F6E62'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -707,7 +707,7 @@ function moneyState(){return state.money || (state.money={done:[],feedback:[],pa
 function renderMoney(){
  const m=moneyState(), i=view.lesson, l=moneyLessons[i];
  return `<p><button class="link" data-act="home">‹ Back</button></p><section class="intro"><h1>Money basics</h1><p class="lede">First salary. First flat. Learn through everyday decisions.</p></section><section class="card"><h2>${m.done.length} / 4 lessons completed</h2><div class="path" role="img" aria-label="${m.done.length} of 4 lessons"><div class="fill" style="width:${m.done.length*25}%"></div></div><div class="dash-badges">${moneyLessons.map((x,k)=>'<button class="btn ghost money-choice" data-act="moneyLesson" data-k="'+k+'">'+esc(x.title)+(m.done.includes(k)?' ✓':'')+'</button>').join('')}</div></section>
- ${l?`<section class="card"><span class="model">Real-life scenario / ${i+1}</span><h2>${l.title}</h2><p>${l.q}</p><div class="dash-badges">${l.options.map((o,k)=>'<button class="btn ghost money-choice" data-act="moneyAnswer" data-k="'+k+'">'+esc(o)+'</button>').join('')}</div>${view.answer!==undefined?`<div class="warn" role="status"><b>${view.answer===l.correct?'Correct!':'Try again — learning takes practice.'}</b><p>${l.why}</p></div>`:''}<details><summary>Why this lesson?</summary><p>Job: ${l.job}. Pain: ${l.pain}. Gain: ${l.gain}.</p></details></section>`:''}
+ ${l?`<section class="card"><span class="model">Real-life scenario / ${i+1}</span><h2>${l.title}</h2><p>${l.q}</p><div class="dash-badges">${l.options.map((o,k)=>'<button class="btn ghost money-choice" data-act="moneyAnswer" data-k="'+k+'">'+esc(o)+'</button>').join('')}</div>${view.answer!==undefined?`<div class="warn" role="status"><b>${view.answer===l.correct?'Correct!':'Try again — learning takes practice.'}</b><p>${l.why}</p></div>`:''}</section>`:''}
  <section class="card"><h2>Apply what you learned</h2><p>Use your net income and essential expenses to explore a savings goal.</p><button class="btn" data-act="plan">Open savings planner</button></section>
  <section class="card"><h2>Help us improve</h2><p>Was this lesson useful? Optional anonymous feedback stays on this device.</p><div class="nav"><button class="btn ghost" data-act="moneyFeedback" data-k="useful">Useful</button><button class="btn ghost" data-act="moneyFeedback" data-k="unclear">Needs improvement</button></div><label for="moneyNote">What could be clearer? (optional; no personal details)</label><textarea id="moneyNote" maxlength="300"></textarea><button class="btn ghost" data-act="moneyNote">Save feedback locally</button><p class="muted">${m.feedback.length} local feedback entries. Not a verified user study.</p></section>`;
 }
@@ -736,19 +736,10 @@ function renderHome(){
   </div>
   <section class="split">
     <p class="lede">Learn how salary, rent, interest and credit work through short real-life scenarios. Then apply what you learn to a realistic savings goal.</p>
-    <div class="acts"><button class="btn" data-act="money">Learn money basics</button><button class="btn ghost" data-act="plan">Start a goal</button><button class="btn ghost" data-act="f4">F4: why it works</button><button class="btn ghost" data-act="dashDemo">Live demo</button>
-    <button class="btn ghost" data-act="goto" data-step="0">For the bank team: why it wins</button>
-    ${state.idea.title ? '<button class="btn ghost" data-act="result">See the opportunity card</button>' : ''}</div>
+    <div class="acts"><button class="btn" data-act="money">Learn money basics</button><button class="btn ghost" data-act="plan">Start a goal</button><button class="btn ghost" data-act="dashDemo">Live demo</button>
+    
+    </div>
   </section>
-  <section class="card how">
-    <h2>For the bank team: four steps, four course models</h2>
-    <ol>${STEPS.map(s => `<li><strong>${s.title}</strong><span>${s.model}</span></li>`).join('')}</ol>
-  </section>
-  <details class="card">
-    <summary><strong>Your bank and competitor</strong></summary>
-    <label for="bankName">Bank</label><input type="text" id="bankName" data-g="bank" value="${esc(state.bank)}">
-    <label for="compName">Main fintech competitor</label><input type="text" id="compName" data-g="competitor" value="${esc(state.competitor)}">
-  </details>
   <details class="card">
     <summary><strong>Open on another phone</strong></summary>
     <p class="muted">Scan to open CashDash. Each phone keeps its own data.</p>
