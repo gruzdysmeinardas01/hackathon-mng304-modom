@@ -1,5 +1,5 @@
 {
-  "name": "hypecheck",
+  "name": "cashdash",
   "private": true,
   "scripts": { "test": "node --test tests/*.test.js" }
 }
