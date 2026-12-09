@@ -607,12 +607,12 @@ function monthsToGoal(p){
 function progress(p){ return p.target > 0 ? Math.min(100, Math.round(p.saved / p.target * 100)) : 0; }
 function levelOf(pct){ return LEVELS.filter(l => pct >= l.at).pop(); }
 function logMonth(p, amount){
-  amount = Number(amount) || 0;
+  amount = Math.max(0, Number(amount) || 0);
   p.saved += amount;
   if(p.months > 1) p.months -= 1;
   if(amount >= p.monthly && amount > 0){ p.streak += 1; p.xp += 10 + 5 * p.streak; }
   else { p.streak = 0; p.xp += 5; }
-  p.log.push({amount, onPlan: p.streak > 0});
+  p.log.push({amount, planned: p.monthly, onPlan: p.streak > 0});
 }
 function rewards(s, pct){
   const ops = opportunities(s).slice(0, 3);
@@ -710,7 +710,7 @@ function renderHome(){
   </div>
   <section class="split">
     <p class="lede">Three questions and your plan is ready: what you are saving for, what is left each month, and by when. CashDash tells you if it is realistic.</p>
-    <div class="acts"><button class="btn" data-act="plan">Start a goal</button><button class="btn ghost" data-act="dashDemo">Try guided demo</button>
+    <div class="acts"><button class="btn" data-act="plan">Start a goal</button><button class="btn ghost" data-act="dashDemo">Live demo</button>
     <button class="btn ghost" data-act="goto" data-step="0">For the bank team: why it wins</button>
     ${state.idea.title ? '<button class="btn ghost" data-act="result">See the opportunity card</button>' : ''}</div>
   </section>
@@ -895,7 +895,8 @@ function realityHTML(p){
   return `<div class="reality ${r.key}">
       <div class="rm-top"><span class="rm-label">${REALITY[r.key].label}</span><span class="rm-pct">${r.pct === null ? '' : r.pct + '% of what is left'}</span></div>
       <div class="rm-bar" role="img" aria-label="Reality meter: ${REALITY[r.key].label}"><span class="rm-z z1"></span><span class="rm-z z2"></span><span class="rm-z z3"></span><span class="rm-dot" style="left:${Math.min(100, r.pct === null ? 100 : r.pct)}%"></span></div>
-      <details class="friend-paths">
+      ${dashTimeline(p)}
+    <details class="friend-paths">
       <summary><strong>Friends' goal lines</strong> · optional comparison</summary>
       <p class="friend-path-note">Demo friends who share progress. Each line tracks their own goal, not money amounts. Everyone saves at their own pace.</p>
       ${state.social.friends.filter(f => f.optIn).map(f => {
@@ -941,6 +942,30 @@ function renderWizard(){
     ${w < 2 ? '<button class="btn" data-act="wnext">Next</button>' : '<button class="btn" data-act="wstart">Start saving</button>'}
   </div>`;
 }
+function dashTimeline(p){
+  const pace = Math.max(0, Math.min(Number(requiredMonthly(p)) || 0, Math.floor(Math.max(0, Math.min(Number(freeOf(p)) || 0, Number(p.income)-costsOf(p))) * .3)));
+  return `<details class="milestone-dates"><summary><strong>Milestone timeline</strong></summary><p class="muted">Illustrative dates at €${fmt(pace)} per month; not a commitment.</p><div class="dash-badges">${[25,50,75,100].map(n=>{const left=Math.max(0,p.target*n/100-p.saved);return '<div class="dash-badge"><strong>'+n+'%</strong><span>'+(left===0?'Reached':pace>0?monthName(Math.ceil(left/pace)):'No estimate')+'</span></div>';}).join('')}</div></details>`;
+}
+function dashCorrection(p){
+  const last=(p.log||[]).slice(-1)[0];
+  if(!last || !Number.isFinite(last.planned) || last.amount>=last.planned || p.saved>=p.target) return '';
+  const left=Math.max(0,p.target-p.saved);
+  const free=Math.max(0,Math.min(Number(freeOf(p))||0,Number(p.income)-costsOf(p)));
+  const pace=Math.min(last.planned,Math.floor(free*.3));
+  const months=pace>0?Math.ceil(left/pace):null;
+  return `<section class="card"><h2>Life happens. Your plan adapts.</h2><p>Last check-in: €${fmt(last.amount)} saved out of €${fmt(last.planned)} planned. No need to catch up immediately.</p><p>${months?'An optional lower-pressure plan would take '+months+' months at about €'+fmt(pace)+' per month.':'There is no spare budget shown. You can pause saving and review your plan when ready.'}</p><div class="nav">${months?'<button class="btn" data-act="useMonths" data-m="'+Math.max(months,p.months)+'">Adjust deadline</button>':''}<button class="btn ghost" data-act="editPlan">Review budget</button></div><p class="muted">Essentials and a buffer come first. You can also leave your plan unchanged.</p></section>`;
+}
+const dashScenes=[
+ ['Create a goal','A fictional customer wants to save €600 for a course. They already have €100.',100],
+ ['Monthly check-in','They set aside €50 this month, after covering essentials.',150],
+ ['Unexpected expense','Next month they save only €10. CashDash does not require them to catch up.',160],
+ ['Course correction','They choose a later deadline and an optional €40 monthly contribution. The estimate is 11 months.',160],
+ ['Celebrate progress','After five further months at €40, they have €360. The halfway milestone is reached.',360]
+];
+function renderDashDemo(){
+ const i=Math.max(0,Math.min(dashScenes.length-1,view.demo||0)), scene=dashScenes[i], pct=Math.round(scene[2]/600*100);
+ return `<p><button class="link" data-act="home">‹ Back</button></p><section class="intro"><h1>Live demo</h1><p class="lede">A fictional customer journey. Your saved plan is not changed.</p></section><section class="card"><span class="wz-count">Step ${i+1} / ${dashScenes.length}</span><h2>${scene[0]}</h2><p>${scene[1]}</p><div class="path" role="img" aria-label="${pct}% saved"><div class="fill" style="width:${pct}%"></div>${[25,50,75,100].map(n=>'<span class="stop'+(pct>=n?' hit':'')+'" style="left:'+n+'%"></span>').join('')}<span class="me" style="left:${pct}%">${pct}%</span></div><p>€${scene[2]} / €600</p><div class="nav">${i>0?'<button class="btn ghost" data-act="dashPrev">Previous</button>':''}${i<dashScenes.length-1?'<button class="btn" data-act="dashNext">Next step</button>':'<button class="btn" data-act="dashRestart">Replay demo</button>'}</div></section>`;
+}
 function dashExtras(p){
   const left = Math.max(0, Number(p.target)-Number(p.saved));
   const pct = progress(p);
@@ -981,6 +1006,7 @@ function renderPlan(){
     <div class="logrow"><input type="number" inputmode="numeric" id="logAmt" value="${p.monthly}" min="0"><button class="btn" data-act="logMonth">Log this month</button></div>
     <p class="muted">Save at least €${fmt(p.monthly)} to keep your streak. Each month on plan gives more XP.</p>
   </section>
+  ${dashCorrection(p)}
   ${dashExtras(p)}
   <section class="card">
     <h2>Rewards from ${esc(state.bank)}</h2>
@@ -1018,7 +1044,7 @@ function renderPlanArea(){
 }
 /* ---------- render ---------- */
 function render(top){
-  $('#app').innerHTML = view.name === 'home' ? renderHome() : view.name === 'step' ? renderStep() : view.name === 'plan' ? renderPlanArea() : renderResult();
+  $('#app').innerHTML = view.name === 'dashdemo' ? renderDashDemo() : view.name === 'home' ? renderHome() : view.name === 'step' ? renderStep() : view.name === 'plan' ? renderPlanArea() : renderResult();
   live();
   if(typeof revealify === 'function') revealify();
   if(typeof countify === 'function') countify();
@@ -1038,7 +1064,10 @@ function live(){
 
 /* ---------- actions ---------- */
 const acts = {
-  dashDemo(){ view = {name:"plan",step:0,tab:"plan",wstep:0}; render(true); toast("Explore your goal, achievements and savings assistant. No real money moves."); },
+  dashDemo(){ view = {name:"dashdemo",demo:0}; render(true); },
+  dashNext(){ view.demo=Math.min(dashScenes.length-1,view.demo+1); render(true); },
+  dashPrev(){ view.demo=Math.max(0,view.demo-1); render(true); },
+  dashRestart(){ view.demo=0; render(true); },
   home(){ view = {name:'home', step:0}; render(true); },
   goto(b){ view = {name:'step', step:Number(b.dataset.step)}; render(true); },
   next(){ view.step = Math.min(3, view.step + 1); render(true); },
