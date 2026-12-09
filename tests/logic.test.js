@@ -76,3 +76,22 @@ test('a former member with 100% confidence does not trigger an overconfidence wa
   t.check.vote.revealed = true;
   assert.ok(!app.warnings(t).some(w => w.bias === 'Overconfidence'));
 });
+
+test('a pasted post link tells the app where the tip came from', () => {
+  const app = loadApp();
+  assert.strictEqual(app.sourceFromUrl('https://www.tiktok.com/@max/video/123'), 'tiktok');
+  assert.strictEqual(app.sourceFromUrl('https://vm.tiktok.com/ZMabc/'), 'tiktok');
+  assert.strictEqual(app.sourceFromUrl('https://www.instagram.com/reel/abc/'), 'instagram');
+  assert.strictEqual(app.sourceFromUrl('https://youtu.be/xyz'), 'youtube');
+  assert.strictEqual(app.sourceFromUrl('https://www.youtube.com/shorts/xyz'), 'youtube');
+  assert.strictEqual(app.sourceFromUrl('https://www.reuters.com/markets/x'), null);
+  assert.strictEqual(app.sourceFromUrl('not a link'), null);
+});
+
+test('only http and https links are kept, so a pasted script cannot run', () => {
+  const app = loadApp();
+  assert.strictEqual(app.safeUrl('https://www.tiktok.com/@max/video/1'), 'https://www.tiktok.com/@max/video/1');
+  assert.strictEqual(app.safeUrl('tiktok.com/@max/video/1'), 'https://tiktok.com/@max/video/1');
+  assert.strictEqual(app.safeUrl('javascript:alert(1)'), '');
+  assert.strictEqual(app.safeUrl(''), '');
+});

@@ -57,7 +57,7 @@ summary{cursor:pointer}
 .err:empty{display:none}
 label{display:block;font-weight:700;margin:14px 0 0}
 label .hint{font-weight:400;color:var(--muted)}
-input[type=text],input[type=number],select,textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:400}
+input[type=text],input[type=url],input[type=number],select,textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:400}
 textarea{min-height:64px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(47,91,234,.25)}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:10px 0 0}
@@ -78,6 +78,7 @@ legend{font-weight:700;padding:0}
 blockquote{margin:0;padding:6px 0 6px 14px;border-left:4px solid var(--ev);font-size:18px}
 blockquote.social{border-color:var(--hype)}
 .who{font-size:14px;color:var(--muted)}
+.postlink{font-size:15px;font-weight:700}
 .crowd{font-size:15px;margin:4px 0 0;padding:8px 10px;border-radius:10px;background:var(--hype-bg)}
 .status{font-size:15px;font-weight:700}
 .status.buy{color:var(--ev)}.status.wait{color:var(--warn)}.status.skip{color:var(--muted)}
@@ -288,6 +289,19 @@ function recheck(){ return new Date(Date.now() + 48*3600*1000).toLocaleDateStrin
 function setPath(obj, path, val){ const k = path.split('.'); let o = obj; for(let i=0;i<k.length-1;i++) o = o[k[i]]; o[k[k.length-1]] = val; }
 function getPath(obj, path){ return path.split('.').reduce((o,k) => o == null ? o : o[k], obj); }
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2400); }
+function safeUrl(raw){
+  let v = String(raw || '').trim(); if(!v) return '';
+  if(!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v;
+  try{ const u = new URL(v); return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname.includes('.') ? u.href : ''; }catch(e){ return ''; }
+}
+function sourceFromUrl(raw){
+  const u = safeUrl(raw); if(!u || !/^\s*(https?:\/\/)?[^\s]+\.[^\s]+/.test(String(raw))) return null;
+  const h = new URL(u).hostname.replace(/^www\./, '');
+  if(/(^|\.)tiktok\.com$/.test(h)) return 'tiktok';
+  if(/(^|\.)instagram\.com$/.test(h)) return 'instagram';
+  if(h === 'youtu.be' || /(^|\.)youtube\.com$/.test(h)) return 'youtube';
+  return null;
+}
 function started(c){ const h = c.hypothesis; return !!(h.claim || h.because || h.wrongIf || c.evidence.length || Object.keys(c.vote.votes).length); }
 
 /* ---------- the models ---------- */
@@ -439,6 +453,10 @@ function tug(H, E, big){
 function warnHTML(w){
   return `<div class="warn${w.level === 'stop' ? ' stop' : ''}"><b>${esc(w.bias)}</b><span class="mdl">Course model: ${esc(w.model)}</span><p class="todo">${esc(w.text)}</p><p class="todo"><strong>What to do:</strong> ${esc(w.todo)}</p></div>`;
 }
+function linkLine(t){
+  const u = safeUrl(t.link); if(!u) return '';
+  return `<a class="postlink" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Open the original post on ${esc(TIP_SOURCES[sourceFromUrl(u)] || new URL(u).hostname.replace(/^www\./, ''))}</a>`;
+}
 function crowdLine(t){
   const d = t.crowd; if(!d) return '';
   return `<p class="crowd"><strong>Real Stocktwits data, ${esc(d.date)}:</strong> trending #${d.rank}, ${fmt(d.watchers)} watchers, ${d.bullish}% of tagged posts bullish, price ${d.change > 0 ? '+' : ''}${d.change}% since the last close.</p>`;
@@ -457,6 +475,7 @@ function renderHome(){
       <div class="tip-head"><h3>${esc(t.asset)}</h3>${srcChip(t.source)}</div>
       <blockquote class="${SOCIAL.includes(t.source) ? 'social' : ''}">${esc(t.claim)}</blockquote>
       <span class="who">${esc(t.who || '')}</span>
+      ${linkLine(t)}
       ${crowdLine(t)}
       ${statusOf(t)}
       ${t.check.decided
@@ -473,6 +492,7 @@ function renderHome(){
   ${tips || '<p class="muted">No tips yet. Add the next one someone posts in the group chat.</p>'}
   <details class="card">
     <summary><strong>Add a tip</strong></summary>
+    <label for="nLink">Link to the post <span class="hint">(TikTok, Instagram, YouTube or any page, optional)</span></label><input type="url" id="nLink" inputmode="url" placeholder="https://www.tiktok.com/@…">
     <label for="nAsset">Stock, coin or fund</label><input type="text" id="nAsset" placeholder="SolarX">
     <label for="nSrc">Where did you see it?</label>
     <select id="nSrc">${Object.entries(TIP_SOURCES).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select>
@@ -513,6 +533,7 @@ function renderCheck(){
   <div class="tipmini">
     <div class="tip-head"><h3>${esc(t.asset)}</h3>${srcChip(t.source)}</div>
     <blockquote class="${SOCIAL.includes(t.source) ? 'social' : ''}">${esc(t.claim)}</blockquote>
+    ${linkLine(t)}
     ${crowdLine(t)}
   </div>
   ${stepper}
@@ -551,7 +572,7 @@ function step1(t){
 function step2(t){
   const c = t.check, nf = c.evidence.filter(e => e.dir === 'for').length, na = c.evidence.length - nf;
   const list = c.evidence.map((e,i) => `
-    <li class="${e.dir}"><span class="dir">${e.dir === 'for' ? 'For' : 'Against'}</span><span>${esc(e.text)}</span>
+    <li class="${e.dir}"><span class="dir">${e.dir === 'for' ? 'For' : 'Against'}</span><span>${safeUrl(e.link) ? `<a href="${esc(safeUrl(e.link))}" target="_blank" rel="noopener noreferrer">${esc(e.text)}</a>` : esc(e.text)}</span>
       <button class="link" data-act="delEv" data-i="${i}" aria-label="Remove this evidence">Remove</button>
       <span class="meta">${esc(EV_SOURCES[e.src] ? EV_SOURCES[e.src].label : e.src)} · ${KIND_LABEL[EV_SOURCES[e.src] ? EV_SOURCES[e.src].kind : 'weak']}</span></li>`).join('');
   return `
@@ -559,6 +580,7 @@ function step2(t){
     ${c.evidence.length ? `<ul class="evlist">${list}</ul>` : '<p class="muted">No evidence yet. Start with one fact for and one against.</p>'}
     <div class="addbox">
       <label for="evText">Fact or argument</label><textarea id="evText" placeholder="The company lost money in the last two years"></textarea>
+      <label for="evLink">Link <span class="hint">(optional)</span></label><input type="url" id="evLink" inputmode="url" placeholder="https://…">
       <label for="evSrc">Where it comes from</label>
       <select id="evSrc">${Object.entries(EV_SOURCES).map(([k,v]) => `<option value="${k}">${v.label} (${KIND_LABEL[v.kind]})</option>`).join('')}</select>
       <div class="seg" role="radiogroup" aria-label="Does it support the hypothesis?">
@@ -690,8 +712,10 @@ const acts = {
   toVote(){ view.name = 'check'; view.step = 3; render(true); },
   addTip(){
     const asset = $('#nAsset').value.trim(), claim = $('#nClaim').value.trim();
+    const rawLink = $('#nLink').value.trim(), link = safeUrl(rawLink);
+    if(rawLink && !link){ $('#addErr').textContent = 'That link does not look right. Paste the full address, starting with https://'; return; }
     if(!asset || !claim){ $('#addErr').textContent = 'Add the name and what the tip says.'; return; }
-    state.tips.unshift({id:'t' + Date.now(), asset, source:$('#nSrc').value, who:$('#nWho').value.trim(), claim, check:newCheck()});
+    state.tips.unshift({id:'t' + Date.now(), asset, source:sourceFromUrl(link) || $('#nSrc').value, who:$('#nWho').value.trim(), claim, link, check:newCheck()});
     save(); render(); toast('Tip added');
   },
   saveMembers(){
@@ -707,7 +731,9 @@ const acts = {
     const text = $('#evText').value.trim();
     if(!text){ $('#evErr').textContent = 'Write the fact or argument first.'; return; }
     const dir = (document.querySelector('input[name=evDir]:checked') || {}).value || 'for';
-    tip().check.evidence.push({text, src:$('#evSrc').value, dir}); save(); render(); toast('Evidence added');
+    const rawLink = $('#evLink').value.trim(), link = safeUrl(rawLink);
+    if(rawLink && !link){ $('#evErr').textContent = 'That link does not look right. Paste the full address, starting with https://'; return; }
+    tip().check.evidence.push({text, src:$('#evSrc').value, dir, link}); save(); render(); toast('Evidence added');
   },
   delEv(b){ tip().check.evidence.splice(Number(b.dataset.i), 1); save(); render(); },
   newDevil(){
@@ -739,6 +765,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const el = e.target;
+  if(el.id === 'nLink'){ const src = sourceFromUrl(el.value); if(src) $('#nSrc').value = src; return; }
   if(el.id === 'conf'){ $('#confOut').textContent = el.value + '%'; return; }
   const f = el.dataset && el.dataset.f;
   if(!f || view.name !== 'check') return;

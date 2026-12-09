@@ -12,11 +12,11 @@ function loadApp() {
     document: { addEventListener() {}, querySelector: el, querySelectorAll: () => [] },
     location: { origin: 'https://example.test', pathname: '/' },
     window: { scrollTo() {} },
-    setTimeout, clearTimeout, Date, Math, JSON, Number, String, Object, Set, isNaN
+    setTimeout, clearTimeout, URL, Date, Math, JSON, Number, String, Object, Set, isNaN
   };
   vm.createContext(ctx);
   vm.runInContext(js + `
-;globalThis.app = {evidenceScore, hypeScore, warnings, verdict, majority, riskCalc, newCheck, example,
+;globalThis.app = {evidenceScore, hypeScore, warnings, verdict, majority, riskCalc, newCheck, example, sourceFromUrl: typeof sourceFromUrl === "function" ? sourceFromUrl : undefined, safeUrl: typeof safeUrl === "function" ? safeUrl : undefined,
   get state(){ return state; }};`, ctx);
   return ctx.app;
 }
