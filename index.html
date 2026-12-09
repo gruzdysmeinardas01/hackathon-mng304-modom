@@ -1050,10 +1050,15 @@ function dashExtras(p){
 }
 function friendsLeaderboard(pct){
  const rows=[{name:'You',pct:Math.max(0,Math.min(100,Number(pct)||0)),me:true},...state.social.friends.filter(f=>f.optIn).map(f=>({name:f.name,pct:Math.max(0,Math.min(100,Number(f.pct)||0))}))].sort((a,b)=>b.pct-a.pct);
- return `<details class="friend-paths" ${state.plan.showFriends?'open':''}><summary><strong>Friends leaderboard</strong></summary><p><button class="link" data-act="leaveFriends">Switch to personal plan</button></p><p class="friend-path-note">Demo competition with fictional friends. Compare progress toward individual goals, not money amounts. Save at your own pace.</p>${rows.map((f,i)=>`<div class="friend-path-row"><div class="friend-path-label"><strong>${i+1}. ${esc(f.name)}</strong><span>${f.pct}%</span></div><div class="path small friend-track ${f.me?'own-track':''}" role="img" aria-label="${esc(f.name)}: ${f.pct}%"><div class="fill" style="width:${f.pct}%"></div>${[25,50,75,100].map(a=>`<span class="stop${f.pct>=a?' hit':''}" style="left:${a}%"></span>`).join('')}</div></div>`).join('')}</details>`;
+ return `<details class="friend-paths" ${state.plan.showFriends?'open':''}><summary><strong>Friends leaderboard</strong></summary><p class="friend-path-note">Demo competition with fictional friends. Compare progress toward individual goals, not money amounts. Save at your own pace.</p>${rows.map((f,i)=>`<div class="friend-path-row"><div class="friend-path-label"><strong>${i+1}. ${esc(f.name)}</strong><span>${f.pct}%</span></div><div class="path small friend-track ${f.me?'own-track':''}" role="img" aria-label="${esc(f.name)}: ${f.pct}%"><div class="fill" style="width:${f.pct}%"></div>${[25,50,75,100].map(a=>`<span class="stop${f.pct>=a?' hit':''}" style="left:${a}%"></span>`).join('')}</div></div>`).join('')}</details>`;
 }
 document.addEventListener('toggle',e=>{if(e.target.matches('details.friend-paths')&&e.target.isConnected&&Boolean(state.plan.showFriends)!==e.target.open){state.plan.showFriends=e.target.open;save();}},true);
+function renderSharedPlan(){
+ const p=state.plan, people=[{name:'You',amount:Number(p.sharedContribution)||0},...['Ieva','Jonas','Ana'].map((name,i)=>({name,amount:Math.round(p.target*[.12,.18,.08][i]*100)/100}))], total=people.reduce((a,f)=>a+f.amount,0), pct=p.target>0?Math.min(100,Math.round(total/p.target*100)):0;
+ return `<p><button class="link" data-act="home">‹ Back</button></p><section class="intro"><h1>My plan</h1><p class="lede">One shared goal. Everyone contributes at their own pace.</p></section><section class="card game"><h2>${esc(p.name)} · Shared goal</h2><div class="path" style="--goal-pct:${pct}%" role="img" aria-label="${pct}% of shared goal"><div class="fill" style="width:${pct}%"></div><span class="me">${pct}%</span></div><p class="big">€${fmt(total)} <span class="muted">of €${fmt(p.target)}</span></p><h3>Contributions</h3><p class="muted">Fictional friends for this demo. Only your entries are saved locally. No money is transferred.</p>${people.map(f=>`<div class="friend-path-row"><div class="friend-path-label"><strong>${esc(f.name)}</strong><span>€${fmt(f.amount)}</span></div><div class="path small friend-track" role="img" aria-label="${esc(f.name)} contribution"><div class="fill" style="width:${p.target>0?Math.min(100,f.amount/p.target*100):0}%"></div></div></div>`).join('')}<label for="sharedAmt">Your contribution (€)</label><div class="logrow"><input type="number" id="sharedAmt" min="0" step="0.01" inputmode="decimal" placeholder="0"><button class="btn" data-act="sharedLog">Log contribution</button></div><p class="muted">Contribute only when it fits your budget.</p></section><p><button class="link" data-act="leaveFriends">Switch to personal plan</button> · <button class="link" data-act="editPlan">Change goal</button></p>`;
+}
 function renderPlan(){
+  if(state.plan.mode==='group')return renderSharedPlan();
   const p = state.plan; p.monthly = requiredMonthly(p) || 0;
   const cp = cutPlan(p), rate = savingsRate(p), pct = progress(p), lv = levelOf(pct), m = monthsToGoal(p);
   const when = m === null ? 'never at this pace' : m === 0 ? 'now' : new Date(new Date().getFullYear(), new Date().getMonth() + m, 1).toLocaleDateString('en-GB', {month:'long', year:'numeric'});
@@ -1072,7 +1077,7 @@ function renderPlan(){
       ${[25,50,75,100].map(a => `<span class="stop${pct >= a ? ' hit' : ''}" style="left:${a}%"></span>`).join('')}
       <span class="me" style="left:${pct}%">${pct}%</span>
     </div>
-    ${p.mode === "group" ? friendsLeaderboard(pct) : '<p class="muted">Personal savings plan · <button class="link" data-act="joinFriends">Save with friends</button></p>'}
+    ${friendsLeaderboard(pct)}<p class="muted"><button class="link" data-act="joinFriends">Save with friends</button></p>
     <p class="big"><span class="cur">€</span><span class="count" data-count="${p.saved}" data-from="${lastSaved === null ? 0 : lastSaved}" data-group="1">${fmt(p.saved)}</span>${(lastSaved = p.saved, '')} <span class="muted">of €${fmt(p.target)}</span></p>
     <p>${m === null ? '<strong>Set a monthly amount to see when you get there.</strong>' : m === 0 ? '<strong>Goal reached.</strong>' : `At €${fmt(p.monthly)} a month you reach it in <strong>${m} months</strong> (${when}).`}</p>
     <label for="logAmt">This month I saved (€)</label>
@@ -1162,6 +1167,7 @@ const acts = {
   editPlan(){ state.plan.setupDone = false; view.wstep = 0; save(); render(true); },
   wnext(){ const p=state.plan;if((view.wstep||0)===0){const err=$('#goalError');if(p.goal==='custom'&&!p.name.trim()){err.textContent='Enter a name for your goal.';$('#wCustomName').focus();return;}if(!Number.isFinite(p.target)||p.target<=0){err.textContent='Enter a target amount greater than zero.';$('#wTarget').focus();return;}} view.wstep = Math.min(2, (view.wstep || 0) + 1); render(true); },
   wprev(){ view.wstep = Math.max(0, (view.wstep || 0) - 1); render(true); },
+  sharedLog(){const n=Number($('#sharedAmt').value);if(!Number.isFinite(n)||n<=0)return;state.plan.sharedContribution=Math.round(((Number(state.plan.sharedContribution)||0)+n)*100)/100;save();render();},
   joinFriends(){state.plan.mode='group';state.plan.showFriends=true;save();render();},
   leaveFriends(){state.plan.mode='solo';state.plan.showFriends=false;save();render();},
   wstart(){ const p = state.plan; p.showFriends=p.mode==='group'; p.setupDone = true; p.monthly = requiredMonthly(p) || 0; save(); view.tab = 'plan'; render(true); toast('Goal started'); },
