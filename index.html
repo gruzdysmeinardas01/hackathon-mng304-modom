@@ -74,6 +74,7 @@ legend{font-weight:700;padding:0}
 blockquote{margin:0;padding:6px 0 6px 14px;border-left:4px solid var(--ev);font-size:18px}
 blockquote.social{border-color:var(--hype)}
 .who{font-size:14px;color:var(--muted)}
+.crowd{font-size:15px;margin:4px 0 0;padding:8px 10px;border-radius:10px;background:var(--hype-bg)}
 .status{font-size:15px;font-weight:700}
 .status.buy{color:var(--ev)}.status.wait{color:var(--warn)}.status.skip{color:var(--muted)}
 .tip .btn{justify-self:start}
@@ -194,14 +195,14 @@ footer{padding:26px 0 40px;font-size:14px;color:var(--muted)}
   </header>
   <main id="app"></main>
   <footer>
-    All people, tips and numbers in this app are invented example data. HypeCheck is a student hackathon project for practising group decisions, not investment advice.
+    All people, posts and club numbers in this app are invented example data. Lines marked "Real Stocktwits data" are a snapshot taken on 9 Dec 2026. HypeCheck is a student hackathon project for practising group decisions, not investment advice.
   </footer>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
-const KEY = 'hypecheck.v1';
+const KEY = 'hypecheck.v2';
 
 const TIP_SOURCES = {tiktok:'TikTok', instagram:'Instagram', youtube:'YouTube', groupchat:'Group chat', friend:'A friend', news:'News article', research:'Research report'};
 const SOCIAL = ['tiktok','instagram','youtube','groupchat','friend'];
@@ -252,10 +253,12 @@ function example(){
   return {
     club:{name:'ISM Investors (example club)', members:['Ana','Jonas','Ieva','Lukas','Matas']},
     tips:[
-      {id:'t1', asset:'SolarX', source:'tiktok', who:'@moneywithmax (example account)',
-       claim:'Solar stocks are about to explode \u{1F680} everyone is getting in before Monday. Easy 10x.', check:newCheck()},
-      {id:'t2', asset:'MoonCoin', source:'groupchat', who:'Club group chat (example)',
-       claim:'My cousin made 3x in a week with MoonCoin. We need to get in now or never.', check:newCheck()},
+      {id:'t1', asset:'MOD (Modine Manufacturing)', source:'tiktok', who:'@moneywithmax (example post)',
+       claim:'MOD is up 22% overnight \u{1F680} everyone on Stocktwits is bullish. Get in now before it explodes.',
+       crowd:{date:'9 Dec 2026, 09:07', rank:4, watchers:3369, bullish:88, change:22.5}, check:newCheck()},
+      {id:'t2', asset:'GME (GameStop)', source:'groupchat', who:'Club group chat (example message)',
+       claim:'GameStop is trending again. Last time people made 10x, we need to get in now or never.',
+       crowd:{date:'9 Dec 2026, 09:07', rank:2, watchers:308146, bullish:84, change:-4.8}, check:newCheck()},
       {id:'t3', asset:'World Index ETF', source:'research', who:'Bank research note (example)',
        claim:'A low-fee world index fund is a simple long-term base for a small portfolio.', check:etf}
     ]
@@ -321,6 +324,7 @@ function hypeScore(t){
   s += Math.min(24, hypeWordsIn(t).length * 8);
   if(c.crowd) s += 15;
   if(c.urgency) s += 15;
+  if(t.crowd && t.crowd.bullish >= 75) s += 10;
   if(c.evidence.length && c.evidence.every(e => EV_SOURCES[e.src] && EV_SOURCES[e.src].kind === 'weak')) s += 8;
   const a = avgConf(c);
   if(c.vote.revealed && a !== null && a >= 80) s += 8;
@@ -329,6 +333,11 @@ function hypeScore(t){
 function warnings(t){
   const c = t.check, h = c.hypothesis, W = [], rc = riskCalc(c);
   const social = SOCIAL.includes(t.source), src = TIP_SOURCES[t.source] || 'social media';
+  if(t.crowd && t.crowd.bullish >= 75){
+    W.push({step:0, level:'caution', bias:'Herding: the crowd is one-sided', model:'Biases: herding',
+      text:`Real Stocktwits data: ${t.crowd.bullish}% of tagged posts are bullish and it is trending #${t.crowd.rank}. When almost everyone agrees, the price may already include the good news.`,
+      todo:'Ask what the other side knows. Look for the bearish argument before you buy.'});
+  }
   if(social || c.crowd){
     W.push({step:0, level:'caution', bias:'Herding', model:'Biases: herding',
       text: social && c.crowd ? `The tip comes from ${src} and lots of people are buying right now. Buying because others buy is herding.`
@@ -425,6 +434,10 @@ function tug(H, E, big){
 function warnHTML(w){
   return `<div class="warn${w.level === 'stop' ? ' stop' : ''}"><b>${esc(w.bias)}</b><span class="mdl">Course model: ${esc(w.model)}</span><p class="todo">${esc(w.text)}</p><p class="todo"><strong>What to do:</strong> ${esc(w.todo)}</p></div>`;
 }
+function crowdLine(t){
+  const d = t.crowd; if(!d) return '';
+  return `<p class="crowd"><strong>Real Stocktwits data, ${esc(d.date)}:</strong> trending #${d.rank}, ${fmt(d.watchers)} watchers, ${d.bullish}% of tagged posts bullish, price ${d.change > 0 ? '+' : ''}${d.change}% since the last close.</p>`;
+}
 function statusOf(t){
   const d = t.check.decided;
   if(d) return `<span class="status ${d.key}">Decided: ${esc(d.key === 'wait' && d.until ? 'wait until ' + d.until : d.title)}</span>`;
@@ -439,6 +452,7 @@ function renderHome(){
       <div class="tip-head"><h3>${esc(t.asset)}</h3>${srcChip(t.source)}</div>
       <blockquote class="${SOCIAL.includes(t.source) ? 'social' : ''}">${esc(t.claim)}</blockquote>
       <span class="who">${esc(t.who || '')}</span>
+      ${crowdLine(t)}
       ${statusOf(t)}
       ${t.check.decided
         ? `<button class="btn ghost" data-act="open" data-id="${t.id}">Open the decision card</button>`
@@ -487,6 +501,7 @@ function renderCheck(){
   <div class="tipmini">
     <div class="tip-head"><h3>${esc(t.asset)}</h3>${srcChip(t.source)}</div>
     <blockquote class="${SOCIAL.includes(t.source) ? 'social' : ''}">${esc(t.claim)}</blockquote>
+    ${crowdLine(t)}
   </div>
   ${stepper}
   <div id="meter"></div>

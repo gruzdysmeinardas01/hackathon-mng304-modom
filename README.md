@@ -24,7 +24,7 @@ Young investors pick stocks and coins from TikTok tips and group chats, so decis
 https://gruzdysmeinardas01.github.io/hackathon-mng304-modom/
 
 ## Built with
-Claude (code), plain HTML, CSS and JavaScript in one `index.html`, browser storage (localStorage), GitHub, GitHub Pages. No API keys.
+Claude (code), plain HTML, CSS and JavaScript in one `index.html`, browser storage (localStorage), GitHub, GitHub Pages. Real Stocktwits sentiment snapshot (9 Dec 2026) for the example tips, pulled by Claude through the Stocktwits connector. No API keys in the app.
 
 ## Team
 Builder · Product lead · Researcher · Tester and video lead (first names only)
