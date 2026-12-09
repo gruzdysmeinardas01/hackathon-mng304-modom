@@ -38,51 +38,27 @@
     }
   },
   "colors": {
-    "page_background": {
-      "hex": "#F7F6EF",
-      "role": "cream ground under a 6px halftone dot pattern (#00000029 dots)",
-      "source": "blendmode bg rgb(247,246,239) + halftone hero"
+    "source": "palette given by the user on 9 Dec 2026 (overrides the Blend Mode colours; layout, type and window anatomy still follow Blend Mode)",
+    "primary": "#2394FD",
+    "primary_action": "#1169FD (buttons, selected states)",
+    "deep_blue": "#0E4EB2 (headlines, titles, evidence and game panels, intro card)",
+    "background": "#F5F9FF (page, with a 6px dot pattern in #0E4EB21A)",
+    "surface": "#FFFFFF",
+    "light_blue": "#EAF4FF (title bars, tints)",
+    "soft_blue": "#D9EBFF (win states)",
+    "border": "#E2EAF3",
+    "illustration": {
+      "warm_brown": "#5D4832",
+      "warm_beige": "#E9D7B8 (big numbers on blue, intro wordmark and frame)",
+      "olive": "#968748",
+      "natural_green": "#48845C",
+      "teal": "#2B9CC2 (glow in the blue panels)"
     },
-    "window_surface": {
-      "hex": "#F8F7F5",
-      "role": "window cards and title bars",
-      "source": "blendmode tactic card rgb(248,247,245)"
-    },
-    "ink": {
-      "hex": "#000000",
-      "role": "all text, 1px window borders, square markers",
-      "source": "blendmode text rgb(0,0,0)"
-    },
-    "pink": {
-      "hex": "#FF4BBA",
-      "role": "display headline fill (with black stroke), primary hover, progress fill, Risky/Not realistic zone",
-      "source": "blendmode rgb(255,75,186) Digital Fatigue title"
-    },
-    "light_pink": {
-      "hex": "#FF83E8",
-      "role": "hover tint, stop warnings, basics quadrant",
-      "source": "blendmode rgb(255,131,232)"
-    },
-    "dark_pink": {
-      "hex": "#ED45A0",
-      "role": "alerts and cuts",
-      "source": "blendmode rgb(237,69,160)"
-    },
-    "green": {
-      "hex": "#1A7742",
-      "role": "section titles in the pixel face",
-      "source": "blendmode rgb(26,119,66) tactic titles"
-    },
-    "mint": {
-      "hex": "#48E1B9",
-      "role": "positive states: Realistic zone, Win here, unlocked, model tag; giant numbers on black",
-      "source": "blendmode rgb(72,225,185)"
-    },
-    "dark_stage": {
-      "css": "radial pink + radial green blurs on #000000",
-      "role": "evidence window and game card",
-      "source": "blendmode blurred magenta/green dark chapters"
-    }
+    "text_primary": "#172B3A",
+    "text_secondary": "#65788B",
+    "success": "#27845B (Realistic, low threat, strong verdict)",
+    "warning": "#D99A36 (Stretch, medium threat)",
+    "error": "#D9534F (Risky / Not realistic, high threat, stop warnings)"
   },
   "typography": {
     "display": {
