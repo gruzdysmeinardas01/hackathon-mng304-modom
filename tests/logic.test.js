@@ -95,3 +95,54 @@ test('only http and https links are kept, so a pasted script cannot run', () => 
   assert.strictEqual(app.safeUrl('javascript:alert(1)'), '');
   assert.strictEqual(app.safeUrl(''), '');
 });
+
+function voteAll(t, members, choices) {
+  members.forEach((m, i) => { t.check.vote.votes[m] = { choice: choices[i], conf: 60 }; });
+  t.check.vote.revealed = true;
+}
+
+test('anonymous reveal shows totals but not who voted what', () => {
+  const app = loadApp(), t = tipOf(app, 't1');
+  voteAll(t, app.state.club.members, ['buy', 'buy', 'wait', 'skip', 'buy']);
+  app.setView({ name: 'check', tipId: 't1', step: 3, voter: null });
+  const html = app.renderCheck();
+  assert.match(html, /Buy 3, wait 1, skip 1/);
+  assert.doesNotMatch(html, /% sure/);
+});
+
+test('named reveal still possible when the club turns anonymous voting off', () => {
+  const app = loadApp(), t = tipOf(app, 't1');
+  app.state.club.rules.anonymous = false;
+  voteAll(t, app.state.club.members, ['buy', 'buy', 'wait', 'skip', 'buy']);
+  app.setView({ name: 'check', tipId: 't1', step: 3, voter: null });
+  assert.match(app.renderCheck(), /Buy, 60% sure/);
+});
+
+test('club rule: evidence needed to buy can be raised to 80', () => {
+  const app = loadApp(), t = tipOf(app, 't3');
+  t.check.vote.counter = '';           // evidence 100 -> 92, still above 80
+  app.state.club.rules.evidenceToBuy = 80;
+  assert.strictEqual(app.verdict(t).key, 'buy');
+  t.check.evidence.pop();              // swap the fact against for a weak one: still 92
+  t.check.evidence.push({ text: 'weak', src: 'social', dir: 'against' });
+  app.state.club.rules.evidenceToBuy = 100;
+  const v = app.verdict(t);
+  assert.strictEqual(v.key, 'wait');
+  assert.match(v.why, /100/);
+});
+
+test('club rule: two thirds of votes needed, 3 of 5 is not enough', () => {
+  const app = loadApp(), t = tipOf(app, 't3');
+  app.state.club.rules.votesToBuy = 'twothirds';
+  assert.strictEqual(app.verdict(t).key, 'wait');   // example has 3 buy of 5
+  app.state.club.rules.votesToBuy = 'half';
+  assert.strictEqual(app.verdict(t).key, 'buy');
+});
+
+test('club rule: everyone must vote buy', () => {
+  const app = loadApp(), t = tipOf(app, 't3');
+  app.state.club.rules.votesToBuy = 'all';
+  assert.strictEqual(app.verdict(t).key, 'wait');
+  for (const m of app.state.club.members) t.check.vote.votes[m].choice = 'buy';
+  assert.strictEqual(app.verdict(t).key, 'buy');
+});

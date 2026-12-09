@@ -256,7 +256,7 @@ function example(){
     votes:{Ana:{choice:'buy',conf:70}, Jonas:{choice:'buy',conf:65}, Ieva:{choice:'wait',conf:50}, Lukas:{choice:'wait',conf:60}, Matas:{choice:'buy',conf:75}}, revealed:true};
   etf.decided = {key:'buy', title:'Buy, up to €300', until:null};
   return {
-    club:{name:'ISM Investors (example club)', members:['Ana','Jonas','Ieva','Lukas','Matas']},
+    club:{name:'ISM Investors (example club)', members:['Ana','Jonas','Ieva','Lukas','Matas'], rules:defaultRules()},
     tips:[
       {id:'t1', asset:'MOD (Modine Manufacturing)', source:'tiktok', who:'@moneywithmax (example post)',
        claim:'MOD is up 22% overnight \u{1F680} everyone on Stocktwits is bullish. Get in now before it explodes.',
@@ -269,10 +269,21 @@ function example(){
     ]
   };
 }
+function defaultRules(){ return {evidenceToBuy:60, votesToBuy:'half', anonymous:true}; }
+const VOTE_RULES = {half:'more than half', twothirds:'at least two thirds', all:'everyone'};
 function load(){
-  try{ const s = localStorage.getItem(KEY); if(s) return JSON.parse(s); }catch(e){}
-  return example();
+  let s = null;
+  try{ const raw = localStorage.getItem(KEY); if(raw) s = JSON.parse(raw); }catch(e){}
+  s = s || example();
+  s.club.rules = Object.assign(defaultRules(), s.club.rules || {});
+  return s;
 }
+function buyRuleMet(c){
+  const v = memberVotes(c), buys = v.filter(x => x.choice === 'buy').length, r = state.club.rules.votesToBuy;
+  if(!v.length) return false;
+  return r === 'all' ? buys === v.length : r === 'twothirds' ? buys * 3 >= v.length * 2 : buys * 2 > v.length;
+}
+function ruleText(){ const r = state.club.rules; return `Club rule: buy only with evidence ${r.evidenceToBuy}+ and ${VOTE_RULES[r.votesToBuy]} of votes for buy.`; }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
 
 let state = load();
@@ -432,13 +443,15 @@ function verdict(t){
   const {maj} = majority(c);
   if(H > E) return {key:'wait', title:'Wait 48 hours', why:`Hype (${H}) is stronger than evidence (${E}). Hype fades fast: check this tip again on ${recheck()}.`};
   if(maj === 'skip') return {key:'skip', title:'Skip it', why:'Most of the club voted to skip after looking at the evidence.'};
-  const stops = W.filter(w => w.level === 'stop');
-  if(maj === 'buy' && E >= 60 && !stops.length){
+  const stops = W.filter(w => w.level === 'stop'), need = state.club.rules.evidenceToBuy;
+  if(buyRuleMet(c) && E >= need && !stops.length){
     const amt = rc.safe !== null ? Math.min(rc.amount, rc.safe) : rc.amount;
-    return {key:'buy', title:`Buy, up to €${fmt(amt)}`, why:`Evidence (${E}) beats hype (${H}), the worst case fits what the club can lose, and most members voted to buy.`};
+    return {key:'buy', title:`Buy, up to €${fmt(amt)}`, why:`Evidence (${E}) beats hype (${H}), the worst case fits what the club can lose, and the vote meets the club rule (${VOTE_RULES[state.club.rules.votesToBuy]}).`};
   }
   return {key:'wait', title:'Wait: collect more evidence',
-    why: stops.length ? `Fix the red warnings first: ${stops.map(s => s.bias).join(', ')}.` : `Evidence is ${E} out of 100. Get it to 60 or more before the club buys.`};
+    why: stops.length ? `Fix the red warnings first: ${stops.map(s => s.bias).join(', ')}.`
+       : E < need ? `Evidence is ${E} out of 100. The club rule needs ${need} or more before buying.`
+       : `Not enough buy votes: the club rule needs ${VOTE_RULES[state.club.rules.votesToBuy]} of votes for buy.`};
 }
 
 /* ---------- pieces ---------- */
@@ -506,6 +519,15 @@ function renderHome(){
     <p class="muted">Each step is one course model. The app watches for the mistakes that model warns about.</p>
     <ol>${STEPS.map(s => `<li><strong>${s.title}</strong><span>${s.model}</span></li>`).join('')}</ol>
   </section>
+  <details class="card">
+    <summary><strong>Club rules</strong> <span class="muted">(when the club buys)</span></summary>
+    <p class="muted">Agree on the tipping point before you look at a tip, so the hype of the day cannot move it.</p>
+    <label for="ruleEv">Evidence needed to buy</label>
+    <select id="ruleEv">${[40,60,80].map(n => `<option value="${n}"${state.club.rules.evidenceToBuy === n ? ' selected' : ''}>${n} or more out of 100</option>`).join('')}</select>
+    <label for="ruleVotes">Votes needed for buy</label>
+    <select id="ruleVotes">${Object.entries(VOTE_RULES).map(([k,l]) => `<option value="${k}"${state.club.rules.votesToBuy === k ? ' selected' : ''}>${l[0].toUpperCase() + l.slice(1)} of the votes</option>`).join('')}</select>
+    <label class="check"><input type="checkbox" id="ruleAnon" ${state.club.rules.anonymous ? 'checked' : ''}> Anonymous voting: show only the totals, not who voted what</label>
+  </details>
   <details class="card">
     <summary><strong>Club members</strong> <span class="muted">(${state.club.members.length})</span></summary>
     <label for="mList">Names, separated by commas <span class="hint">(first names or nicknames only)</span></label>
@@ -639,16 +661,17 @@ function step4(t){
   } else {
     ballot = `<ul class="members">${m.map(n => {
       const vv = v.votes[n];
-      const st = v.revealed ? (vv ? `${vv.choice[0].toUpperCase() + vv.choice.slice(1)}, ${vv.conf}% sure` : 'Did not vote') : (vv ? 'Voted, hidden' : 'Tap to vote');
+      const st = v.revealed ? (!vv ? 'Did not vote' : state.club.rules.anonymous ? 'Voted' : `${vv.choice[0].toUpperCase() + vv.choice.slice(1)}, ${vv.conf}% sure`) : (vv ? 'Voted, hidden' : 'Tap to vote');
       return `<li class="${vv ? 'voted' : ''}"><button data-act="openVote" data-m="${esc(n)}" ${v.revealed ? 'disabled' : ''}><span class="name">${esc(n)}${n === v.devil ? ' (devil’s advocate)' : ''}</span><span class="state">${st}</span></button></li>`;
     }).join('')}</ul>
     ${v.revealed
-      ? `<p>${(() => { const {counts} = majority(c); return `Buy ${counts.buy}, wait ${counts.wait}, skip ${counts.skip}. Average confidence ${Math.round(avgConf(c) || 0)}%.`; })()}</p>
+      ? `<p>${(() => { const {counts} = majority(c); return `Buy ${counts.buy}, wait ${counts.wait}, skip ${counts.skip}. Average confidence ${Math.round(avgConf(c) || 0)}%.${state.club.rules.anonymous ? ' Votes are anonymous: nobody sees who voted what.' : ''}`; })()}</p>
          <button class="btn ghost" data-act="revote">Vote again</button>`
       : `<button class="btn ghost" data-act="reveal" ${allVoted ? '' : 'disabled'}>Reveal all votes</button>
          ${allVoted ? '' : `<p class="muted">${m.filter(n => !v.votes[n]).length} still to vote.</p>`}`}`;
   }
-  return devil + ballot;
+  const note = `<p class="muted">${state.club.rules.anonymous ? 'Anonymous vote: the reveal shows only the totals.' : 'Named vote: the reveal shows each person\'s vote.'} ${ruleText()}</p>`;
+  return devil + note + ballot;
 }
 function renderResult(){
   const t = tip(), c = t.check, E = evidenceScore(t), H = hypeScore(t), W = warnings(t), v = verdict(t), rc = riskCalc(c);
@@ -658,7 +681,7 @@ function renderResult(){
   <p><button class="link" data-act="home">‹ All tips</button></p>
   <section class="card">
     <h1>Decision card: ${esc(t.asset)}</h1>
-    <div class="verdict ${v.key}"><h2>${esc(v.title)}</h2><p>${esc(v.why)}</p></div>
+    <div class="verdict ${v.key}"><h2>${esc(v.title)}</h2><p>${esc(v.why)}</p><p class="muted">${esc(ruleText())}</p></div>
     ${tug(H, E, true)}
     <h3>What the course models flag</h3>
     ${W.length ? W.map(warnHTML).join('') : '<p class="ok">No warnings. The check covered both sides, the worst case and a private vote.</p>'}
@@ -765,6 +788,13 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const el = e.target;
+  if(el.id === 'ruleEv' || el.id === 'ruleVotes' || el.id === 'ruleAnon'){
+    const r = state.club.rules;
+    if(el.id === 'ruleEv') r.evidenceToBuy = Number(el.value);
+    if(el.id === 'ruleVotes') r.votesToBuy = el.value;
+    if(el.id === 'ruleAnon') r.anonymous = el.checked;
+    save(); toast('Club rules saved'); return;
+  }
   if(el.id === 'nLink'){ const src = sourceFromUrl(el.value); if(src) $('#nSrc').value = src; return; }
   if(el.id === 'conf'){ $('#confOut').textContent = el.value + '%'; return; }
   const f = el.dataset && el.dataset.f;
