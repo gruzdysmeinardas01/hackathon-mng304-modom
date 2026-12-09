@@ -245,7 +245,8 @@ dl.sum dd{margin:0}
 .rm-dot{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;background:var(--ink);border:2px solid var(--bg);transition:left .3s var(--ease)}
 .reality.unrealistic .rm-label,.reality.risky .rm-label{color:var(--pink-3)}
 .reality .big{color:var(--ink)}
-.reality .btn{margin-top:10px}
+.reality .btn{margin-top:10px;height:auto;min-height:3.2em;padding:8px 14px;text-align:left}
+.big .cur{font-family:var(--mono);font-style:normal;font-weight:700;font-size:.7em;margin-right:.05em}
 .editplan{font-size:.9em}
 .quick{margin:14px 0}
 
@@ -805,7 +806,7 @@ function realityHTML(p){
   return `<div class="reality ${r.key}">
       <div class="rm-top"><span class="rm-label">${REALITY[r.key].label}</span><span class="rm-pct">${r.pct === null ? '' : r.pct + '% of what is left'}</span></div>
       <div class="rm-bar" role="img" aria-label="Reality meter: ${REALITY[r.key].label}"><span class="rm-z z1"></span><span class="rm-z z2"></span><span class="rm-z z3"></span><span class="rm-dot" style="left:${Math.min(100, r.pct === null ? 100 : r.pct)}%"></span></div>
-      <p class="big">€${fmt(need)}<span class="muted"> a month until ${monthName(p.months)}</span></p>
+      <p class="big"><span class="cur">€</span>${fmt(need)}<span class="muted"> a month until ${monthName(p.months)}</span></p>
       <p>${REALITY[r.key].note}</p>
       ${(r.key === 'unrealistic' || r.key === 'risky') && early && early > p.months ? `<button class="btn ghost" data-act="useMonths" data-m="${early}">Use ${monthName(early)} instead (€${fmt(Math.ceil(Math.max(0, p.target - p.saved) / early))} a month)</button>` : ''}
     </div>`;
@@ -856,7 +857,7 @@ function renderPlan(){
       ${[25,50,75,100].map(a => `<span class="stop${pct >= a ? ' hit' : ''}" style="left:${a}%"></span>`).join('')}
       <span class="me" style="left:${pct}%">${pct}%</span>
     </div>
-    <p class="big">€${fmt(p.saved)} <span class="muted">of €${fmt(p.target)}</span></p>
+    <p class="big"><span class="cur">€</span>${fmt(p.saved)} <span class="muted">of €${fmt(p.target)}</span></p>
     <p>${m === null ? '<strong>Set a monthly amount to see when you get there.</strong>' : m === 0 ? '<strong>Goal reached. Time to talk to the bank about the next step.</strong>' : `At €${fmt(p.monthly)} a month you reach it in <strong>${m} months</strong> (${when}).`}</p>
     <label for="logAmt">This month I saved (€)</label>
     <div class="logrow"><input type="number" inputmode="numeric" id="logAmt" value="${p.monthly}" min="0"><button class="btn" data-act="logMonth">Log this month</button></div>
