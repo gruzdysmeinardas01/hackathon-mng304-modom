@@ -754,15 +754,25 @@ const moneyLessons=[
  {title:'Inflation and interest',job:'Understand savings',pain:'Unclear purchasing power',gain:'Compare money today and tomorrow',q:'Your €100 savings earn 2% in a year while prices rise 5%. What happens to purchasing power?',options:['It falls','It stays the same','It rises'],correct:0,why:'Your balance becomes €102, but the same basket costs €105. Purchasing power falls. This is a simplified example before fees and taxes.'},
  {title:'Credit and BNPL',job:'Compare total costs',pain:'Small instalments hide total cost',gain:'Recognise fees and repayment obligations',q:'An item costs €100 upfront or four payments of €27. What is the total instalment cost?',options:['€100','€108','€27'],correct:1,why:'Four times €27 is €108, or €8 more than upfront. Compare total cost, fees and late-payment terms. This is an educational example, not a borrowing recommendation.'}
 ];
-function moneyState(){return state.money || (state.money={done:[],feedback:[],payer:'university',segment:'firstjob'});}
+function mondayDate(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d;}
+function learningWeek(){const d=mondayDate();return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');}
+function moneyState(){const m=state.money||(state.money={done:[],feedback:[],payer:'university',segment:'firstjob'});const w=learningWeek();if(m.week!==w){if(m.week)m.done=[];m.week=w;}return m;}
+function weeklyLessons(){const d=mondayDate(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/604800000),v=((n%20)+20)%20;const gross=1400+v*50,ded=200+v*10,rent=350+v*15,util=80+v*5,price=100+v*4,pay=price/4+2,rate=2+v%3,infl=rate+2;return [
+ {...moneyLessons[0],q:'Your fictional payslip shows €'+gross+' gross and €'+ded+' deductions. What is your net pay?',options:['€'+gross,'€'+(gross-ded),'€'+(gross+ded)],why:'Net pay is gross minus deductions: €'+(gross-ded)+'. Actual deductions depend on your circumstances.'},
+ {...moneyLessons[1],q:'Rent is €'+rent+', refundable deposit €'+rent+' and first-month utilities €'+util+'. How much cash is needed initially?',options:['€'+rent,'€'+(rent*2),'€'+(rent*2+util)],why:'Add rent, deposit and utilities: €'+(rent*2+util)+'. Check the actual contract.'},
+ {...moneyLessons[2],q:'Savings earn '+rate+'% while prices rise '+infl+'%. What happens to purchasing power?',why:'Prices rise faster than your savings, so purchasing power falls.'},
+ {...moneyLessons[3],q:'An item costs €'+price+' upfront or four payments of €'+pay+'. What is the total instalment cost?',options:['€'+price,'€'+(pay*4),'€'+pay],why:'Four payments total €'+(pay*4)+', or €8 more than upfront. Compare total costs.'}
+];}
+function nextLearningMonday(){const d=mondayDate();d.setDate(d.getDate()+7);return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});}
 const lifePaths={student:{label:"I'm a student",lesson:2,reason:"Understand how prices and interest affect your everyday money."},job:{label:"I'm starting my first job",lesson:0,reason:"Understand what actually reaches your account on payday."},flat:{label:"I'm preparing for my first flat",lesson:1,reason:"Prepare for rent, deposits and bills."}};
 function lifePicker(m){
  const p=lifePaths[m.life];
- return `<section class="card"><h2>Where are you in life?</h2><p>Choose what matters to you, or explore any lesson below.</p><div class="dash-badges">${Object.entries(lifePaths).map(([k,x])=>'<button class="btn '+(m.life===k?'':'ghost')+'" aria-pressed="'+(m.life===k)+'" data-act="lifePick" data-k="'+k+'">'+esc(x.label)+'</button>').join('')}</div>${p?`<p><b>Recommended for you: ${moneyLessons[p.lesson].title}</b></p><p>${p.reason}</p><button class="btn ghost" data-act="moneyLesson" data-k="${p.lesson}">Open recommended lesson</button>`:''}</section>`;
+ return `<section class="card"><h2>Where are you in life?</h2><p>Choose what matters to you, or explore any lesson below.</p><div class="dash-badges">${Object.entries(lifePaths).map(([k,x])=>'<button class="btn '+(m.life===k?'':'ghost')+'" aria-pressed="'+(m.life===k)+'" data-act="lifePick" data-k="'+k+'">'+esc(x.label)+'</button>').join('')}</div>${p&&!m.done.includes(p.lesson)?`<p><b>Recommended for you: ${moneyLessons[p.lesson].title}</b></p><p>${p.reason}</p><button class="btn ghost" data-act="moneyLesson" data-k="${p.lesson}">Open recommended lesson</button>`:''}</section>`;
 }
 function renderMoney(){
- const m=moneyState(), i=view.lesson, l=moneyLessons[i];
- return `<p><button class="link" data-act="home">‹ Back</button></p><section class="intro"><h1>Money basics</h1><p class="lede">First salary. First flat. Learn through everyday decisions.</p></section>${lifePicker(m)}<section class="card"><h2>${m.done.length} / 4 lessons completed</h2><div class="path" role="img" aria-label="${m.done.length} of 4 lessons"><div class="fill" style="width:${m.done.length*25}%"></div></div><div class="dash-badges">${moneyLessons.map((x,k)=>'<button class="btn ghost money-choice" data-act="moneyLesson" data-k="'+k+'">'+esc(x.title)+(m.done.includes(k)?' ✓':'')+'</button>').join('')}</div></section>
+ const m=moneyState(), lessons=weeklyLessons(), i=view.lesson, l=m.done.includes(i)?null:lessons[i];
+ return `<p><button class="link" data-act="home">‹ Back</button></p><section class="intro"><h1>Money basics</h1><p class="lede">First salary. First flat. Learn through everyday decisions.</p></section>${lifePicker(m)}<section class="card"><h2>${m.done.length} / 4 lessons completed</h2><div class="path" role="img" aria-label="${m.done.length} of 4 lessons"><div class="fill" style="width:${m.done.length*25}%"></div></div><div class="dash-badges">${lessons.map((x,k)=>m.done.includes(k)?'':'<button class="btn ghost money-choice" data-act="moneyLesson" data-k="'+k+'">'+esc(x.title)+'</button>').join('')}</div></section>
+ <section class="card"><h2>${m.done.length===4?'Weekly challenges complete!':'Weekly challenges'}</h2><p>New challenges unlock every Monday. Next: ${nextLearningMonday()}.</p>${view.completedWhy?`<p role="status"><b>Correct!</b> ${esc(view.completedWhy)}</p>`:''}</section>
  ${l?`<section class="card"><span class="model">Real-life scenario / ${i+1}</span><h2>${l.title}</h2><p>${l.q}</p><div class="dash-badges">${l.options.map((o,k)=>'<button class="btn ghost money-choice" data-act="moneyAnswer" data-k="'+k+'">'+esc(o)+'</button>').join('')}</div>${view.answer!==undefined?`<div class="warn" role="status"><b>${view.answer===l.correct?'Correct!':'Try again — learning takes practice.'}</b><p>${l.why}</p></div>`:''}</section>`:''}
  <section class="card"><h2>Apply what you learned</h2><p>Use your net income and essential expenses to explore a savings goal.</p><button class="btn" data-act="plan">Open savings planner</button></section>
 `;
@@ -1094,8 +1104,8 @@ function live(){
 const acts = {
   money(){const m=moneyState();view={name:'money',lesson:lifePaths[m.life]?.lesson??0};render(true);},
   lifePick(b){const k=b.dataset.k;if(!lifePaths[k])return;moneyState().life=k;view={name:'money',lesson:lifePaths[k].lesson};save();render();},
-  moneyLesson(b){view={name:'money',lesson:Number(b.dataset.k)};render(true);},
-  moneyAnswer(b){const k=Number(b.dataset.k),i=view.lesson,m=moneyState();view.answer=k;if(k===moneyLessons[i].correct&&!m.done.includes(i)){m.done.push(i);state.plan.xp+=5;save();}render();},
+  moneyLesson(b){const k=Number(b.dataset.k);if(moneyState().done.includes(k))return;view={name:'money',lesson:k};render(true);},
+  moneyAnswer(b){const k=Number(b.dataset.k),i=view.lesson,m=moneyState(),l=weeklyLessons()[i];if(!l||m.done.includes(i))return;view.answer=k;if(k===l.correct){m.done.push(i);view.completedWhy=l.why;view.answer=undefined;state.plan.xp+=5;save();}render();},
   moneyFeedback(b){moneyState().feedback.push({kind:b.dataset.k});save();render();toast('Feedback saved on this device');},
   moneyNote(){const note=$('#moneyNote').value.trim();if(!note)return;moneyState().feedback.push({kind:'note',note});save();render();toast('Feedback saved on this device');},
   f4(){view={name:'f4'};render(true);},
