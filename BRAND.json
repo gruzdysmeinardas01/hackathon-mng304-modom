@@ -16,8 +16,7 @@
       ],
       "discovery": "https://kidzfrmnowhere.com (nothing adopted)"
     },
-    "previous_master": "https://lusion.co (replaced at the user's request)",
-    "design_rule": "Blue dominates. White and light blue dominate the dashboard. Beige, brown and green bring personality only to the building illustration. No pink, neon green, purple, black window borders or retro pixel styling (the user, 9 Dec 2026, 10:17). The Lusion and Blend Mode references are retired as visual identity."
+    "previous_master": "https://lusion.co (replaced at the user's request)"
   },
   "layout": {
     "base_padding_x": {
@@ -62,19 +61,50 @@
     "error": "#D9534F (Risky / Not realistic, high threat, stop warnings)"
   },
   "typography": {
-    "family": "Plus Jakarta Sans 400-800",
-    "headlines": "800, -0.02em, deep blue",
-    "body": "16px / 1.6, text primary",
-    "labels": "600, sentence case"
+    "display": {
+      "family": "Pixelify Sans, italic synthesized (free substitute; the source uses a custom pixelated italic serif webfont)",
+      "weights": "600-700",
+      "source": "blendmode pixel display (Digital Fatigue, The Twenty Rule)"
+    },
+    "body": {
+      "family": "Space Mono",
+      "case": "uppercase for labels, captions, buttons; sentence case kept for form text and long paragraphs (override: readability of a working app)",
+      "line_height": "1.8 body, 2 for uppercase captions",
+      "source": "blendmode mono uppercase body with wide leading"
+    }
   },
   "actions": {
-    "primary": "#1169FD, hover #0E4EB2, 12px radius",
-    "secondary": "white with #E2EAF3 border, blue text, hover #EAF4FF"
+    "button": {
+      "background": "#000000",
+      "text": "#F7F6EF",
+      "hover": "#FF4BBA with black text",
+      "radius": "0",
+      "border": "1px solid #000000",
+      "font": "Space Mono uppercase",
+      "source": "blendmode window controls ('AM I A ROBOT? YES' dialog)"
+    },
+    "ghost": {
+      "background": "#F8F7F5",
+      "hover": "#48E1B9"
+    }
   },
   "surfaces": {
-    "card": "white, 1px #E2EAF3 border, 16px radius, shadow 0 1px 2px #172B3A0A, 0 8px 24px #0E4EB20F",
-    "hero_panel": "gradient #0E4EB2 to #1169FD with a #2394FD glow",
-    "tabs": "light blue track, white active tab"
+    "window_card": {
+      "anatomy": "1px black border, 34px title bar with a black square glyph and a 1px divider, cream body",
+      "snippet": ".card{border:1px solid #000;background:#F8F7F5;padding-top:50px} .card::before{content:'\\25A0';height:34px;border-bottom:1px solid #000}",
+      "source": "blendmode tactic card (TACTIC NUMBER I header row)"
+    }
+  },
+  "ornaments": {
+    "glyph": {
+      "char": "■",
+      "role": "header marker, list bullets, row markers",
+      "source": "blendmode '■ AN EXPLORATION OF' and card headers"
+    },
+    "numbering": {
+      "style": "upper-roman",
+      "source": "blendmode chapters I-IV and dilemma list I-IV"
+    }
   },
   "navigation": {
     "layout": "wordmark left (uppercase), cluster right: dark pill + light pill with dots",
@@ -115,8 +145,5 @@
       "skeleton": "footer > div.crossrow + p",
       "composition": "cross row closes the page like lusion's end section"
     }
-  ],
-  "illustration": {
-    "building": "inline SVG in the hero: beige walls #E9D7B8, brown roof and door #5D4832, teal windows #2B9CC2, one blue checked window #2394FD, green trees #48845C, olive ground #968748, blue goal flag #1169FD"
-  }
+  ]
 }
