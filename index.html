@@ -171,6 +171,27 @@ table.cats{width:100%;border-collapse:collapse;margin-top:8px}
 .cats td input{margin:0;max-width:96px}
 .cats .cut{color:var(--stop);font-weight:700}
 input[type=number]{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+.tabs{display:flex;gap:6px;margin:6px 0 4px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs button{flex:1;border:0;background:none;padding:10px 6px;border-radius:9px;font-weight:700;cursor:pointer;color:var(--muted)}
+.tabs button.on{background:var(--ink);color:#fff}
+.path.small{height:12px;margin:12px 0}
+.lb{list-style:none;padding:0;margin:8px 0;counter-reset:r}
+.lb li{counter-increment:r;display:grid;grid-template-columns:28px 1fr auto auto;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.lb li::before{content:counter(r);font-weight:700;font-family:var(--display)}
+.lb li.me{font-weight:700;color:var(--bank)}
+.feed,.exp,.chal,.perks{list-style:none;padding:0;margin:8px 0}
+.feed li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.feed .em{font-size:24px;line-height:1}
+.kudos{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;font-weight:700}
+.exp li{padding:4px 0}
+.chal li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.chal li.done span:first-child{text-decoration:line-through;color:var(--muted)}
+.chal .btn{min-height:38px;padding:6px 12px}
+.chal .st{font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--bank-bg);color:var(--bank)}
+.perks li{padding:4px 0 4px 22px;position:relative;color:var(--muted)}
+.perks li::before{content:'🔒';position:absolute;left:0;font-size:13px}
+.perks li.on{color:var(--ink)}.perks li.on::before{content:'✓';color:var(--bank);font-weight:700}
+.badge.tier-Bronze{background:#8A5A2B}.badge.tier-Silver{background:#6B7280}.badge.tier-Gold{background:#A57A00}.badge.tier-Platinum{background:var(--ink)}
 footer{padding:26px 0 40px;font-size:14px;color:var(--muted)}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
@@ -280,6 +301,19 @@ const REWARD = {
   trust:'A personal banker who knows your plan',
   open:'Account opened for you in the app', fx:'No fees abroad for a month', split:'Shared savings pot with friends'
 };
+const TIERS = [
+  {at:0, name:'Bronze', perks:['5% cashback at an example café partner', 'Weekly saving challenges']},
+  {at:100, name:'Silver', perks:['Free train ticket each month (example partner)', 'Payslip and tax check with an expert']},
+  {at:300, name:'Gold', perks:['Early entry at a summer festival (example partner)', 'Free 30-minute talk with a real adviser']},
+  {at:600, name:'Platinum', perks:['Mortgage pre-check with a better rate', 'Invite to a bank event for young savers']}
+];
+const CHALLENGES = [
+  {id:'nocafe', text:'Cook at home: no takeaway for 7 days', xp:20},
+  {id:'save25', text:'Move €25 to your goal this week', xp:15},
+  {id:'subs', text:'Cancel one subscription you do not use', xp:25},
+  {id:'check', text:'Check your spending by sector for 5 minutes', xp:10}
+];
+const EMOJIS = ['🎉','🔥','💪','🌴','🎶','👏'];
 /* ---------- state ---------- */
 function setSegment(s, seg){
   s.segment = seg;
@@ -295,13 +329,14 @@ function example(){
     substitutes:{bnpl:true, invest:true, p2p:true, parents:false},
     tech:{instant:'both', openbanking:'both', ai:'opp', eid:'opp', digitaleuro:'both'},
     idea:{title:'', factor:'', text:'', shareable:null},
-    plan:defaultPlan()
+    plan:defaultPlan(),
+    social:defaultSocial()
   };
   setSegment(s, 'firstjob');
   return s;
 }
 function load(){
-  try{ const raw = localStorage.getItem(KEY); if(raw){ const s = JSON.parse(raw); if(!s.plan || !s.plan.cats) s.plan = defaultPlan(); return s; } }catch(e){}
+  try{ const raw = localStorage.getItem(KEY); if(raw){ const s = JSON.parse(raw); if(!s.plan || !s.plan.cats) s.plan = defaultPlan(); if(!s.social) s.social = defaultSocial(); return s; } }catch(e){}
   return example();
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
@@ -416,6 +451,61 @@ function logMonth(p, amount){
 function rewards(s, pct){
   const ops = opportunities(s).slice(0, 3);
   return ops.map((o, k) => ({factor:o.id, text:REWARD[o.id] || meta(o.id).short, at:[25,50,75][k], unlocked: pct >= [25,50,75][k]}));
+}
+
+/* ---------- financial XP and social saving ---------- */
+function tierOf(xp){ return TIERS.filter(t => xp >= t.at).pop(); }
+function nextTier(xp){ return TIERS.find(t => t.at > xp) || null; }
+function perksFor(name){ const k = TIERS.findIndex(t => t.name === name); return TIERS.slice(0, k + 1).flatMap(t => t.perks); }
+function weekKey(d){
+  d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day);
+  const y = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return d.getUTCFullYear() + '-W' + String(Math.ceil(((d - y) / 864e5 + 1) / 7)).padStart(2, '0');
+}
+function completeChallenge(p, id, week){
+  if(!p.challenges || p.challenges.week !== week) p.challenges = {week, done:[]};
+  if(p.challenges.done.includes(id)) return false;
+  const c = CHALLENGES.find(x => x.id === id); if(!c) return false;
+  p.challenges.done.push(id); p.xp += c.xp; return true;
+}
+function groupProgress(g){
+  const sum = Object.values(g.contributions || {}).reduce((a,v) => a + v, 0);
+  return g.target > 0 ? Math.min(100, Math.round(sum / g.target * 100)) : 0;
+}
+function contribute(s, g, who, amount, msg, emoji){
+  amount = Number(amount) || 0;
+  if(amount <= 0) return false;
+  g.contributions[who] = (g.contributions[who] || 0) + amount;
+  s.feed.unshift({who, text:`added €${fmt(amount)} to ${g.name}`, msg:String(msg || '').slice(0, 80), emoji, kudos:0});
+  return true;
+}
+function balances(g){
+  const b = {}; g.members.forEach(m => { b[m] = 0; });
+  (g.expenses || []).forEach(e => { const share = e.amount / g.members.length; g.members.forEach(m => { b[m] -= share; }); b[e.by] += e.amount; });
+  Object.keys(b).forEach(m => { b[m] = Math.round(b[m] * 100) / 100; });
+  return b;
+}
+function leaderboard(friends, me){
+  return friends.concat(me && me.optIn ? [me] : []).filter(f => f.optIn).sort((a,b) => b.streak - a.streak || b.pct - a.pct);
+}
+function defaultSocial(){
+  return {
+    optIn:false,
+    friends:[
+      {name:'Ieva', streak:4, pct:38, optIn:true}, {name:'Jonas', streak:2, pct:61, optIn:true},
+      {name:'Ana', streak:6, pct:22, optIn:true}, {name:'Lukas', streak:1, pct:75, optIn:false}
+    ],
+    groups:[
+      {id:'g1', name:'Palanga trip in July', target:600, members:['You','Ieva','Jonas'], contributions:{Ieva:120, Jonas:80}, expenses:[{by:'Jonas', amount:45, what:'Train tickets deposit'}]},
+      {id:'g2', name:'Festival tickets', target:360, members:['You','Ana','Ieva'], contributions:{Ana:90}, expenses:[]}
+    ],
+    feed:[
+      {who:'Ieva', text:'kept a 4-month saving streak', msg:'No cafés this week, it worked', emoji:'🔥', kudos:3},
+      {who:'Ana', text:'added €90 to Festival tickets', msg:'See you at the front row', emoji:'🎶', kudos:2},
+      {who:'Jonas', text:'reached Silver level', msg:'', emoji:'💪', kudos:5}
+    ]
+  };
 }
 
 /* ---------- pieces ---------- */
@@ -556,6 +646,71 @@ function renderResult(){
   </section>`;
 }
 
+function tabsHTML(){
+  const t = view.tab || 'plan';
+  return `<div class="tabs" role="tablist">${[['plan','My plan'],['friends','Friends'],['xp','XP & perks']].map(([k,l]) => `<button role="tab" aria-selected="${t === k}" class="${t === k ? 'on' : ''}" data-act="tab" data-t="${k}">${l}</button>`).join('')}</div>`;
+}
+function renderFriends(){
+  const S = state.social, p = state.plan;
+  const me = {name:'You', streak:p.streak, pct:progress(p), optIn:S.optIn};
+  const lb = leaderboard(S.friends, me);
+  return `
+  <section class="card">
+    <h2>Saving together</h2>
+    <p class="muted">Like Strava, but for money goals: friends cheer each other for saving, not for spending. The friends here are example data on this phone.</p>
+    <label class="check"><input type="checkbox" id="optIn" ${S.optIn ? 'checked' : ''}> Show my saving streak to friends</label>
+    <h3>Who is most consistent</h3>
+    <ol class="lb">${lb.map(f => `<li class="${f.name === 'You' ? 'me' : ''}"><span>${esc(f.name)}</span><span>🔥 ${f.streak} month${f.streak === 1 ? '' : 's'}</span><span class="muted">${f.pct}% of goal</span></li>`).join('')}</ol>
+    <p class="muted">Ranked by months on plan, not by how much money people have. Only friends who opted in are shown${S.optIn ? '' : '; turn on the switch above to join'}.</p>
+  </section>
+  ${S.groups.map(g => { const pr = groupProgress(g), b = balances(g); return `
+  <section class="card">
+    <h2>${esc(g.name)}</h2>
+    <div class="path small" role="img" aria-label="${pr}% saved"><div class="fill" style="width:${pr}%"></div></div>
+    <p><strong>${pr}%</strong> of €${fmt(g.target)} · ${g.members.map(m => `${esc(m)} €${fmt(g.contributions[m] || 0)}`).join(' · ')}</p>
+    <div class="grid2">
+      <div><label for="ca-${g.id}">Add (€)</label><input type="number" inputmode="numeric" id="ca-${g.id}" value="20" min="1"></div>
+      <div><label for="cm-${g.id}">Message</label><input type="text" id="cm-${g.id}" maxlength="80" placeholder="Summer here we come"></div>
+    </div>
+    <div class="seg2" role="radiogroup" aria-label="Reaction">${EMOJIS.map((e,k) => `<label><input type="radio" name="em-${g.id}" value="${e}" ${k === 0 ? 'checked' : ''}><span>${e}</span></label>`).join('')}</div>
+    <button class="btn" data-act="contribute" data-g="${g.id}">Add to the pot</button>
+    <details style="margin-top:14px"><summary><strong>Shared costs</strong></summary>
+      <ul class="exp">${(g.expenses || []).map(e => `<li>${esc(e.by)} paid €${fmt(e.amount)} for ${esc(e.what)}</li>`).join('') || '<li class="muted">No shared costs yet.</li>'}</ul>
+      <p>${Object.entries(b).map(([m,v]) => `${esc(m)}: ${v > 0 ? 'gets back €' + v.toFixed(2) : v < 0 ? 'owes €' + Math.abs(v).toFixed(2) : 'even'}`).join(' · ')}</p>
+      <div class="grid2">
+        <div><label for="eb-${g.id}">Who paid</label><select id="eb-${g.id}">${g.members.map(m => `<option>${esc(m)}</option>`).join('')}</select></div>
+        <div><label for="ea-${g.id}">Amount (€)</label><input type="number" inputmode="numeric" id="ea-${g.id}" min="1"></div>
+      </div>
+      <label for="ew-${g.id}">For what</label><input type="text" id="ew-${g.id}" maxlength="40" placeholder="Fuel">
+      <p class="err" id="ee-${g.id}"></p>
+      <button class="btn ghost" data-act="addExpense" data-g="${g.id}">Add shared cost</button>
+    </details>
+  </section>`; }).join('')}
+  <section class="card">
+    <h2>Friends' activity</h2>
+    <ul class="feed">${S.feed.slice(0, 8).map((f,k) => `<li><span class="em">${f.emoji}</span><div><strong>${esc(f.who)}</strong> ${esc(f.text)}${f.msg ? `<br><span class="muted">“${esc(f.msg)}”</span>` : ''}</div><button class="kudos" data-act="kudos" data-k="${k}" aria-label="Give kudos to ${esc(f.who)}">👏 ${f.kudos}</button></li>`).join('')}</ul>
+  </section>`;
+}
+function renderXP(){
+  const p = state.plan, t = tierOf(p.xp), n = nextTier(p.xp), wk = weekKey(new Date());
+  const done = p.challenges && p.challenges.week === wk ? p.challenges.done : [];
+  return `
+  <section class="card">
+    <div class="lvl"><span class="badge tier-${t.name}">${t.name} member</span><span><b>${p.xp}</b> XP</span></div>
+    <p>${n ? `<strong>${n.at - p.xp} XP</strong> to ${n.name}.` : 'Top level reached.'} You earn XP for saving on plan and for good money habits, never for spending.</p>
+    <div class="path small" role="img" aria-label="Progress to next level"><div class="fill" style="width:${n ? Math.round((p.xp - t.at) / (n.at - t.at) * 100) : 100}%"></div></div>
+  </section>
+  <section class="card">
+    <h2>This week's challenges</h2>
+    <ul class="chal">${CHALLENGES.map(c => `<li class="${done.includes(c.id) ? 'done' : ''}"><span>${esc(c.text)}</span><span class="muted">+${c.xp} XP</span>${done.includes(c.id) ? '<span class="st">Done</span>' : `<button class="btn ghost" data-act="challenge" data-c="${c.id}">Done</button>`}</li>`).join('')}</ul>
+    <p class="muted">New challenges every Monday.</p>
+  </section>
+  <section class="card">
+    <h2>Member perks</h2>
+    ${TIERS.map(x => `<h3 class="${p.xp >= x.at ? '' : 'muted'}">${x.name} <span class="muted" style="font-size:15px;font-family:var(--body);font-weight:400">from ${x.at} XP${p.xp >= x.at ? ', unlocked' : ''}</span></h3><ul class="perks">${x.perks.map(k => `<li class="${p.xp >= x.at ? 'on' : ''}">${esc(k)}</li>`).join('')}</ul>`).join('')}
+    <p class="muted">Partners are examples. The advice and mortgage perks are things only ${esc(state.bank)} can give.</p>
+  </section>`;
+}
 function renderPlan(){
   const p = state.plan; p.monthly = requiredMonthly(p) || 0;
   const cp = cutPlan(p), rate = savingsRate(p), pct = progress(p), lv = levelOf(pct), m = monthsToGoal(p);
@@ -615,9 +770,14 @@ function renderPlan(){
   </section>`;
 }
 
+function renderPlanArea(){
+  const t = view.tab || 'plan';
+  if(t === 'plan') return renderPlan().replace('<section class="card game">', tabsHTML() + '<section class="card game">');
+  return `<p><button class="link" data-act="home">‹ Back</button></p><section class="intro"><h1>${t === 'friends' ? 'Friends' : 'XP & perks'}</h1></section>${tabsHTML()}${t === 'friends' ? renderFriends() : renderXP()}`;
+}
 /* ---------- render ---------- */
 function render(top){
-  $('#app').innerHTML = view.name === 'home' ? renderHome() : view.name === 'step' ? renderStep() : view.name === 'plan' ? renderPlan() : renderResult();
+  $('#app').innerHTML = view.name === 'home' ? renderHome() : view.name === 'step' ? renderStep() : view.name === 'plan' ? renderPlanArea() : renderResult();
   live();
   if(top) window.scrollTo(0, 0);
 }
@@ -640,10 +800,28 @@ const acts = {
   next(){ view.step = Math.min(3, view.step + 1); render(true); },
   prev(){ view.step = Math.max(0, view.step - 1); render(true); },
   result(){ view = {name:'result', step:3}; render(true); },
-  plan(){ view = {name:'plan', step:0}; render(true); },
+  plan(){ view = {name:'plan', step:0, tab:'plan'}; render(true); },
+  tab(b){ view.tab = b.dataset.t; render(true); },
+  challenge(b){
+    const before = tierOf(state.plan.xp).name;
+    if(completeChallenge(state.plan, b.dataset.c, weekKey(new Date()))){ save(); render(); const after = tierOf(state.plan.xp).name; toast(after !== before ? 'New level: ' + after + ' member!' : 'Challenge done: XP added'); }
+  },
+  contribute(b){
+    const g = state.social.groups.find(x => x.id === b.dataset.g);
+    const em = (document.querySelector(`input[name="em-${g.id}"]:checked`) || {}).value || '🎉';
+    if(contribute(state.social, g, 'You', $('#ca-' + g.id).value, $('#cm-' + g.id).value, em)){ state.plan.xp += 5; save(); render(); toast('Added to ' + g.name + ' ' + em); }
+  },
+  addExpense(b){
+    const g = state.social.groups.find(x => x.id === b.dataset.g), amt = Number($('#ea-' + g.id).value), what = $('#ew-' + g.id).value.trim();
+    if(!(amt > 0) || !what){ $('#ee-' + g.id).textContent = 'Add the amount and what it was for.'; return; }
+    g.expenses.push({by:$('#eb-' + g.id).value, amount:amt, what}); save(); render(); toast('Shared cost added');
+  },
+  kudos(b){ state.social.feed[Number(b.dataset.k)].kudos += 1; save(); render(); },
   logMonth(){
     const before = levelOf(progress(state.plan)).name, n = rewards(state, progress(state.plan)).filter(r => r.unlocked).length;
-    logMonth(state.plan, $('#logAmt').value); save(); render();
+    logMonth(state.plan, $('#logAmt').value);
+    if(state.social.optIn && state.plan.streak > 0) state.social.feed.unshift({who:'You', text:`saved on plan: ${state.plan.streak} month${state.plan.streak === 1 ? '' : 's'} in a row`, msg:'', emoji:'🔥', kudos:0});
+    save(); render();
     const after = levelOf(progress(state.plan)).name, n2 = rewards(state, progress(state.plan)).filter(r => r.unlocked).length;
     toast(n2 > n ? 'Reward unlocked!' : after !== before ? 'Level up: ' + after : state.plan.streak ? 'On plan! Streak: ' + state.plan.streak : 'Logged. Next month, try to hit your plan.');
   },
@@ -670,6 +848,7 @@ document.addEventListener('input', e => {
   else if(d.tech){ state.tech[d.tech] = el.value; }
   else if(d.i){ state.idea[d.i] = el.value; }
   else if(el.name === 'share'){ state.idea.shareable = el.value === 'yes'; }
+  else if(el.id === 'optIn'){ state.social.optIn = el.checked; save(); render(); return; }
   else if(d.cat !== undefined){
     state.plan.cats[Number(d.cat)].amount = Number(el.value) || 0; save();
     clearTimeout(renderPlan.t); renderPlan.t = setTimeout(() => { const a = document.activeElement && document.activeElement.getAttribute('data-cat'); render(); if(a !== null && a !== undefined){ const e2 = document.querySelector(`[data-cat="${a}"]`); if(e2) e2.focus(); } }, 600);

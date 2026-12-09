@@ -12,6 +12,8 @@ Young people open their first account in a fintech app, not at a traditional ban
 - Main feature: a 4-step analysis that ends in an opportunity card: what the bank can offer one group of young customers that a fintech app cannot easily copy.
 - Customer side, "My plan": a savings game for the young customer. Set one goal (first-flat down payment, safety cushion, trip, car), log each month, keep a streak, earn XP and level up. Rewards at 25/50/75% are the bank's own "Win here" strengths from step 4 (e.g. a mortgage pre-check, a talk with a real adviser), so the game is something the fintech app cannot copy.
 - Budget sectors: the customer enters spending per sector (groceries, cafés, shopping, fun, subscriptions...) and a deadline. The app works out the monthly saving, what % of income it is, and how many % to cut from each flexible sector to reach the goal on time (rent stays fixed). If the goal is impossible in time, it shows the shortest realistic deadline.
+- Money With Friends: shared savings goals (trip, festival) with messages and reactions, shared costs split between friends, an opt-in streak ranking (by consistency, not money) and a friends' activity feed with kudos. Like Strava for money goals: friends cheer saving, not spending.
+- Financial XP: XP for saving on plan and weekly money challenges, membership levels (Bronze, Silver, Gold, Platinum) with example partner perks and bank-only perks. Responsible behaviour is rewarded, never spending.
 - A copycat check and other warnings built from the course models, each with what to do next.
 
 ## Where the course models are in the app
