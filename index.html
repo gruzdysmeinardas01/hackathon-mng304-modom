@@ -49,6 +49,8 @@ summary{cursor:pointer}
 .pill.light{background:var(--line);color:var(--ink);cursor:default}
 .pill i{display:inline-block;width:.35em;height:.35em;border-radius:50%;background:currentColor}
 .example{font-size:14px;color:var(--muted)}
+@media (max-width:600px){.pill.light{display:none}.brand{font-size:1.1em}}
+@media (max-width:812px){.crossrow .cross:nth-child(2),.crossrow .cross:nth-child(3){display:none}}
 
 /* hero */
 .intro{padding:calc(var(--py) * .6) 0 8px}
