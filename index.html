@@ -1089,7 +1089,7 @@ function renderPlan(){
 function renderPlanArea(){
   const t = view.tab || 'plan';
   if(t === 'plan' && !state.plan.setupDone) return renderWizard();
-  if(t === 'plan') return renderPlan().replace('<section class="card game">', tabsHTML() + '<section class="card game">');
+  if(t === 'plan') return renderPlan();
   return `<p><button class="link" data-act="home">‹ Back</button></p><section class="intro"><h1>${t === 'friends' ? 'Friends' : 'XP & perks'}</h1></section>${tabsHTML()}${t === 'friends' ? renderFriends() : renderXP()}`;
 }
 /* ---------- render ---------- */
