@@ -26,6 +26,9 @@ https://gruzdysmeinardas01.github.io/hackathon-mng304-modom/
 ## Built with
 Claude (code), plain HTML, CSS and JavaScript in one `index.html`, browser storage (localStorage), GitHub, GitHub Pages. Real Stocktwits sentiment snapshot (9 Dec 2026) for the example tips, pulled by Claude through the Stocktwits connector. No API keys in the app.
 
+## Tests
+The decision logic (scores, warnings, verdict) has automated tests: run `npm test` (Node 18+, nothing to install).
+
 ## Team
 Builder · Product lead · Researcher · Tester and video lead (first names only)
 
