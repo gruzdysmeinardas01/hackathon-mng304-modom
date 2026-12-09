@@ -41,6 +41,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* intro */
 .intro{padding:22px 0 6px}
 .lede{font-size:19px;color:var(--muted);max-width:34em}
+.fact{border-left:4px solid var(--hype);padding:4px 0 4px 12px;margin:14px 0 0;font-weight:700}
+.fact .muted{display:block;font-weight:400;font-size:14px}
+.qr{display:block;border-radius:8px;background:#fff}
+summary{cursor:pointer}
 
 /* generic */
 .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
@@ -463,6 +467,7 @@ function renderHome(){
   <section class="intro">
     <h1>Check the tip before the club buys</h1>
     <p class="lede">Someone posts a stock or coin in the group chat. HypeCheck walks your club through four steps, so the decision rests on evidence, not on hype.</p>
+    <p class="fact">Among US Gen Z investors, 48% learn mainly from social media and 50% have invested out of fear of missing out. <span class="muted">FINRA Foundation and CFA Institute, 2023</span></p>
   </section>
   <h2>Tips waiting in ${esc(state.club.name)}</h2>
   ${tips || '<p class="muted">No tips yet. Add the next one someone posts in the group chat.</p>'}
@@ -487,6 +492,12 @@ function renderHome(){
     <input type="text" id="mList" value="${esc(state.club.members.join(', '))}">
     <p class="err" id="memErr"></p>
     <p><button class="btn ghost" data-act="saveMembers">Save members</button></p>
+  </details>
+  <details class="card">
+    <summary><strong>Open on another phone</strong></summary>
+    <p class="muted">Scan to open HypeCheck. Each phone keeps its own club data.</p>
+    <img class="qr" width="180" height="180" alt="QR code linking to this app" src="https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=8&data=${encodeURIComponent(location.origin + location.pathname)}">
+    <p class="muted">${esc(location.origin + location.pathname)}</p>
   </details>
   <p><button class="link" data-act="reset">${resetArmed ? 'Tap again to reset everything' : 'Reset to example data'}</button></p>`;
 }

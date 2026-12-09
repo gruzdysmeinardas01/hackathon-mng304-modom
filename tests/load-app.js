@@ -10,6 +10,7 @@ function loadApp() {
   const ctx = {
     localStorage: { getItem: () => null, setItem() {} },
     document: { addEventListener() {}, querySelector: el, querySelectorAll: () => [] },
+    location: { origin: 'https://example.test', pathname: '/' },
     window: { scrollTo() {} },
     setTimeout, clearTimeout, Date, Math, JSON, Number, String, Object, Set, isNaN
   };
