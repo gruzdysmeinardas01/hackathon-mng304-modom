@@ -98,3 +98,10 @@ test('impossible in 12 months: says it needs at least 33 months', () => {
   assert.strictEqual(c.feasible, false);
   assert.strictEqual(c.minMonths, 33);
 });
+
+test('logging a month moves the deadline one month closer', () => {
+  const app = loadApp(), p = app.defaultPlan();
+  p.months = 36;
+  app.logMonth(p, 403);
+  assert.strictEqual(p.months, 35);
+});

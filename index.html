@@ -408,6 +408,7 @@ function levelOf(pct){ return LEVELS.filter(l => pct >= l.at).pop(); }
 function logMonth(p, amount){
   amount = Number(amount) || 0;
   p.saved += amount;
+  if(p.months > 1) p.months -= 1;
   if(amount >= p.monthly && amount > 0){ p.streak += 1; p.xp += 10 + 5 * p.streak; }
   else { p.streak = 0; p.xp += 5; }
   p.log.push({amount, onPlan: p.streak > 0});
