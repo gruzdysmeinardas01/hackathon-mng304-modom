@@ -316,6 +316,16 @@ footer p{max-width:46em}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .dash-badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}.dash-badge{border:1px solid var(--border);padding:12px;background:var(--light-blue);overflow-wrap:anywhere}.dash-badge span{display:block;font-size:.75em;color:var(--muted)}.dash-extra .btn{height:auto;min-height:3.2em;white-space:normal;text-align:center}.dash-extra{animation:dash-in .25s ease-out}@keyframes dash-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}@media(max-width:480px){.dash-badges{grid-template-columns:1fr 1fr}.logrow{flex-wrap:wrap}.logrow input{min-width:0;max-width:100%}.stepper button{overflow-wrap:anywhere}.split .acts .btn{height:auto;min-height:44px;white-space:normal;text-align:center}}@media(prefers-reduced-motion:reduce){.dash-extra{animation:none}}
+
+.friend-paths{margin:18px 0 24px;padding:12px 0;border-top:1px solid currentColor;border-bottom:1px solid currentColor}
+.friend-path-note{font-size:.75em;line-height:1.6}
+.friend-path-row{margin:12px 0}
+.friend-path-label,.friend-axis{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:.75em}
+.friend-paths .friend-track{margin:6px 0 12px;height:10px}
+.friend-track .fill{background:var(--teal)}
+.friend-marker{position:absolute;top:50%;width:12px;height:12px;transform:translate(-50%,-50%);background:var(--warm-beige);border:1px solid var(--ink)}
+.friend-axis{font-size:.65em}
+@media(prefers-reduced-motion:reduce){.friend-track .fill{transition:none}}
 </style>
 </head>
 <body>
@@ -885,7 +895,21 @@ function realityHTML(p){
   return `<div class="reality ${r.key}">
       <div class="rm-top"><span class="rm-label">${REALITY[r.key].label}</span><span class="rm-pct">${r.pct === null ? '' : r.pct + '% of what is left'}</span></div>
       <div class="rm-bar" role="img" aria-label="Reality meter: ${REALITY[r.key].label}"><span class="rm-z z1"></span><span class="rm-z z2"></span><span class="rm-z z3"></span><span class="rm-dot" style="left:${Math.min(100, r.pct === null ? 100 : r.pct)}%"></span></div>
-      <p class="big"><span class="cur">€</span>${fmt(need)}<span class="muted"> a month until ${monthName(p.months)}</span></p>
+      <details class="friend-paths">
+      <summary><strong>Friends' goal lines</strong> · optional comparison</summary>
+      <p class="friend-path-note">Demo friends who share progress. Each line tracks their own goal, not money amounts. Everyone saves at their own pace.</p>
+      ${state.social.friends.filter(f => f.optIn).map(f => {
+        const fp = Math.max(0, Math.min(100, Number(f.pct) || 0));
+        return `<div class="friend-path-row"><div class="friend-path-label"><strong>${esc(f.name)}</strong><span>${fp}%</span></div>
+          <div class="path small friend-track" role="img" aria-label="${esc(f.name)}: ${fp}% of their goal">
+            <div class="fill" style="width:${fp}%"></div>
+            ${[25,50,75,100].map(a => `<span class="stop${fp >= a ? ' hit' : ''}" style="left:${a}%"></span>`).join('')}
+            <span class="friend-marker" style="left:${fp}%"></span>
+          </div></div>`;
+      }).join('') || '<p>No friends are sharing progress yet.</p>'}
+      <div class="friend-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+    </details>
+    <p class="big"><span class="cur">€</span>${fmt(need)}<span class="muted"> a month until ${monthName(p.months)}</span></p>
       <p>${REALITY[r.key].note}</p>
       ${(r.key === 'unrealistic' || r.key === 'risky') && early && early > p.months ? `<button class="btn ghost" data-act="useMonths" data-m="${early}">Use ${monthName(early)} instead (€${fmt(Math.ceil(Math.max(0, p.target - p.saved) / early))} a month)</button>` : ''}
     </div>`;
