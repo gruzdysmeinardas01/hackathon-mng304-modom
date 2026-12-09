@@ -314,6 +314,8 @@ footer p{max-width:46em}
 @media (prefers-reduced-motion:reduce){.ud-card,.ud-card *{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.dash-badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}.dash-badge{border:1px solid var(--border);padding:12px;background:var(--light-blue);overflow-wrap:anywhere}.dash-badge span{display:block;font-size:.75em;color:var(--muted)}.dash-extra .btn{height:auto;min-height:3.2em;white-space:normal;text-align:center}.dash-extra{animation:dash-in .25s ease-out}@keyframes dash-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}@media(max-width:480px){.dash-badges{grid-template-columns:1fr 1fr}.logrow{flex-wrap:wrap}.logrow input{min-width:0;max-width:100%}.stepper button{overflow-wrap:anywhere}.split .acts .btn{height:auto;min-height:44px;white-space:normal;text-align:center}}@media(prefers-reduced-motion:reduce){.dash-extra{animation:none}}
 </style>
 </head>
 <body>
@@ -698,7 +700,7 @@ function renderHome(){
   </div>
   <section class="split">
     <p class="lede">Three questions and your plan is ready: what you are saving for, what is left each month, and by when. CashDash tells you if it is realistic.</p>
-    <div class="acts"><button class="btn" data-act="plan">Start a goal</button>
+    <div class="acts"><button class="btn" data-act="plan">Start a goal</button><button class="btn ghost" data-act="dashDemo">Try guided demo</button>
     <button class="btn ghost" data-act="goto" data-step="0">For the bank team: why it wins</button>
     ${state.idea.title ? '<button class="btn ghost" data-act="result">See the opportunity card</button>' : ''}</div>
   </section>
@@ -915,6 +917,21 @@ function renderWizard(){
     ${w < 2 ? '<button class="btn" data-act="wnext">Next</button>' : '<button class="btn" data-act="wstart">Start saving</button>'}
   </div>`;
 }
+function dashExtras(p){
+  const left = Math.max(0, Number(p.target)-Number(p.saved));
+  const pct = progress(p);
+  const logs = Array.isArray(p.log) ? p.log : [];
+  const available = Math.max(0, Math.min(Number(freeOf(p)) || 0, Number(p.income)-costsOf(p)));
+  const suggested = Math.min(left, Math.floor(available * .3));
+  const months = suggested > 0 ? Math.ceil(left/suggested) : null;
+  const badges = [[logs.length>0,'First check-in'],[pct>=25,'Quarter reached'],[pct>=50,'Halfway there'],[pct>=75,'Almost there'],[pct>=100,'Goal complete']];
+  return `<section class="card dash-extra"><h2>CashDash AI</h2><p class="muted">Smart savings assistant · rule-based demo, not connected to a bank or AI service.</p>
+  <p>${left===0?'Your goal is complete.': 'Remaining: €'+fmt(left)+'.'}</p>
+  <p>${left===0?'Take time to celebrate.':suggested>0?'An optional example contribution is €'+fmt(suggested)+' per month. At that pace: '+months+' months ('+monthName(months)+').':'No spare budget is shown. It is fine to pause or extend your deadline.'}</p>
+  <p class="muted">Keep essentials and an emergency buffer covered first. Estimates assume unchanged income and costs; skipping a month is fine.</p>
+  <button class="btn ghost" data-act="editPlan">Review my plan</button></section>
+  <section class="card dash-extra"><h2>My achievements</h2><p class="muted">Celebrate your own progress, at your own pace.</p><div class="dash-badges">${badges.map(([on,name])=>'<div class="dash-badge"><strong>'+name+'</strong><span>'+ (on?'Unlocked':'Not yet unlocked')+'</span></div>').join('')}</div></section>`;
+}
 function renderPlan(){
   const p = state.plan; p.monthly = requiredMonthly(p) || 0;
   const cp = cutPlan(p), rate = savingsRate(p), pct = progress(p), lv = levelOf(pct), m = monthsToGoal(p);
@@ -940,6 +957,7 @@ function renderPlan(){
     <div class="logrow"><input type="number" inputmode="numeric" id="logAmt" value="${p.monthly}" min="0"><button class="btn" data-act="logMonth">Log this month</button></div>
     <p class="muted">Save at least €${fmt(p.monthly)} to keep your streak. Each month on plan gives more XP.</p>
   </section>
+  ${dashExtras(p)}
   <section class="card">
     <h2>Rewards from ${esc(state.bank)}</h2>
     ${R.length ? `<ul class="rewards">${R.map(r => `<li class="${r.unlocked ? 'on' : ''}"><span class="at">${r.at}%</span><span>${esc(r.text)}</span><span class="st">${r.unlocked ? 'Unlocked' : 'Locked'}</span></li>`).join('')}</ul>
@@ -996,6 +1014,7 @@ function live(){
 
 /* ---------- actions ---------- */
 const acts = {
+  dashDemo(){ view = {name:"plan",step:0,tab:"plan",wstep:0}; render(true); toast("Explore your goal, achievements and savings assistant. No real money moves."); },
   home(){ view = {name:'home', step:0}; render(true); },
   goto(b){ view = {name:'step', step:Number(b.dataset.step)}; render(true); },
   next(){ view.step = Math.min(3, view.step + 1); render(true); },
