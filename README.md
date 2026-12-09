@@ -21,10 +21,10 @@ Young investors pick stocks and coins from TikTok tips and group chats, so decis
 | 4. Private vote | Group decisions and groupthink | Hidden pass-the-phone vote, random devil's advocate, reveal all at once; groupthink and overconfidence warnings |
 
 ## Live link
-https://… (added after the first deploy)
+https://gruzdysmeinardas01.github.io/hackathon-mng304-modom/
 
 ## Built with
-Claude (code), plain HTML, CSS and JavaScript in one `index.html`, browser storage (localStorage), GitHub, Vercel. No API keys.
+Claude (code), plain HTML, CSS and JavaScript in one `index.html`, browser storage (localStorage), GitHub, GitHub Pages. No API keys.
 
 ## Team
 Builder · Product lead · Researcher · Tester and video lead (first names only)
