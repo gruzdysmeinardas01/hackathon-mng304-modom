@@ -328,6 +328,12 @@ footer p{max-width:46em}
 @media(prefers-reduced-motion:reduce){.friend-track .fill{transition:none}}
 
 .money-choice{height:auto;min-height:44px;white-space:normal;text-align:center;overflow-wrap:anywhere}.money-choice:focus-visible{outline-offset:3px}
+
+@property --cash-glow-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes cash-glow-spin{to{--cash-glow-angle:360deg}}
+.card.game,.glow-board{position:relative;isolation:isolate;border-color:#3399cc}
+.card.game::after,.glow-board::after{content:"";position:absolute;inset:-2px;pointer-events:none;border:2px solid transparent;background:conic-gradient(from var(--cash-glow-angle),#006699,#2394fd,#8edcff,#3399cc,#006699) border-box;mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);mask-composite:exclude;filter:drop-shadow(0 0 4px #3399cc88);animation:cash-glow-spin 5s linear infinite;border-radius:inherit}
+@media(prefers-reduced-motion:reduce){.card.game::after,.glow-board::after{animation:none}}
 </style>
 </head>
 <body>
@@ -427,7 +433,8 @@ const GOALS = {
   flat:{name:'Down payment for my first flat', target:15000},
   safety:{name:'Safety cushion: 3 months of costs', target:3000},
   trip:{name:'A trip with friends', target:1200},
-  car:{name:'My first car', target:6000}
+  car:{name:'My first car', target:6000},
+  custom:{name:'Other / Custom goal', target:0}
 };
 const DEFAULT_CATS = [
   {id:'rent', name:'Rent and bills', amount:500, maxCut:0},
@@ -920,8 +927,9 @@ function renderWizard(){
   let body = '';
   if(w === 0) body = `
     <h2>What are you saving for?</h2>
-    <div class="goalpick" role="radiogroup" aria-label="Goal">${Object.entries(GOALS).map(([k,g]) => `<label><input type="radio" name="wgoal" value="${k}" ${p.goal === k ? 'checked' : ''}><span><b>${g.name}</b>€${fmt(g.target)}</span></label>`).join('')}</div>
-    <label for="wTarget">Amount (€)</label><input type="number" inputmode="numeric" id="wTarget" data-w="target" value="${p.target}">`;
+    <div class="goalpick" role="radiogroup" aria-label="Goal">${Object.entries(GOALS).map(([k,g]) => `<label><input type="radio" name="wgoal" value="${k}" ${p.goal === k ? 'checked' : ''}><span><b>${g.name}</b>${k==='custom'?'Set your own amount':'€'+fmt(g.target)}</span></label>`).join('')}</div>
+    ${p.goal==='custom'?`<label for="wCustomName">What are you saving for?</label><input type="text" id="wCustomName" maxlength="80" placeholder="e.g. A laptop for university" value="${esc(p.name)}">`: ''}
+    <label for="wTarget">Amount (€)</label><input type="number" inputmode="decimal" min="0.01" step="0.01" id="wTarget" data-w="target" value="${p.target || ''}"><p class="err" id="goalError" role="status"></p>`;
   if(w === 1) body = `
     <h2>How much is left each month after rent and bills?</h2>
     <div class="seg2 quick" role="radiogroup" aria-label="Money left each month">${[200,400,600,800].map(v => `<label><input type="radio" name="wfree" value="${v}" ${freeOf(p) === v ? 'checked' : ''}><span>€${v}</span></label>`).join('')}</div>
@@ -974,12 +982,12 @@ function dashExtras(p){
   const suggested = Math.min(left, Math.floor(available * .3));
   const months = suggested > 0 ? Math.ceil(left/suggested) : null;
   const badges = [[logs.length>0,'First check-in'],[pct>=25,'Quarter reached'],[pct>=50,'Halfway there'],[pct>=75,'Almost there'],[pct>=100,'Goal complete']];
-  return `<section class="card dash-extra"><h2>Next steps</h2><p class="muted">Savings estimate · calculated on this device.</p>
+  return `<section class="card dash-extra glow-board"><h2>Next steps</h2><p class="muted">Savings estimate · calculated on this device.</p>
   <p>${left===0?'Your goal is complete.': 'Remaining: €'+fmt(left)+'.'}</p>
   <p>${left===0?'Take time to celebrate.':suggested>0?'An optional example contribution is €'+fmt(suggested)+' per month. At that pace: '+months+' months ('+monthName(months)+').':'No spare budget is shown. It is fine to pause or extend your deadline.'}</p>
   <p class="muted">Keep essentials and an emergency buffer covered first. Estimates assume unchanged income and costs; skipping a month is fine.</p>
   <button class="btn ghost" data-act="editPlan">Review my plan</button></section>
-  <section class="card dash-extra"><h2>My achievements</h2><p class="muted">Celebrate your own progress, at your own pace.</p><div class="dash-badges">${badges.map(([on,name])=>'<div class="dash-badge"><strong>'+name+'</strong><span>'+ (on?'Unlocked':'Not yet unlocked')+'</span></div>').join('')}</div></section>`;
+  <section class="card dash-extra"><h2>My achievements</h2><p class="muted">Celebrate your own progress, at your own pace.</p><div class="dash-badges">${badges.map(([on,name])=>'<div class="dash-badge'+(on?' glow-board':'')+'"><strong>'+name+'</strong><span>'+ (on?'Unlocked':'Not yet unlocked')+'</span></div>').join('')}</div></section>`;
 }
 function renderPlan(){
   const p = state.plan; p.monthly = requiredMonthly(p) || 0;
@@ -1086,9 +1094,9 @@ const acts = {
   useMonths(b){ state.plan.months = Number(b.dataset.m); save(); render(); toast('Deadline moved to ' + monthName(state.plan.months)); },
   resetPlan(){ state.plan = defaultPlan(); view.wstep = 0; save(); render(true); },
   editPlan(){ state.plan.setupDone = false; view.wstep = 0; save(); render(true); },
-  wnext(){ view.wstep = Math.min(2, (view.wstep || 0) + 1); render(true); },
+  wnext(){ const p=state.plan;if((view.wstep||0)===0){const err=$('#goalError');if(p.goal==='custom'&&!p.name.trim()){err.textContent='Enter a name for your goal.';$('#wCustomName').focus();return;}if(!Number.isFinite(p.target)||p.target<=0){err.textContent='Enter a target amount greater than zero.';$('#wTarget').focus();return;}} view.wstep = Math.min(2, (view.wstep || 0) + 1); render(true); },
   wprev(){ view.wstep = Math.max(0, (view.wstep || 0) - 1); render(true); },
-  wstart(){ const p = state.plan; p.setupDone = true; p.monthly = requiredMonthly(p) || 0; save(); view.tab = p.mode === 'group' ? 'friends' : 'plan'; render(true); toast(p.mode === 'group' ? 'Goal started. Invite your friends below.' : 'Goal started. First deposit?'); },
+  wstart(){ const p = state.plan; p.setupDone = true; p.monthly = requiredMonthly(p) || 0; save(); view.tab = 'plan'; render(true); toast('Goal started'); },
   reset(){
     if(!resetArmed){ resetArmed = true; render(); setTimeout(() => { resetArmed = false; if(view.name === 'home') render(); }, 4000); return; }
     resetArmed = false; state = example(); save(); render(true); toast('Example data restored');
@@ -1110,7 +1118,8 @@ document.addEventListener('input', e => {
   else if(d.tech){ state.tech[d.tech] = el.value; }
   else if(d.i){ state.idea[d.i] = el.value; }
   else if(el.name === 'share'){ state.idea.shareable = el.value === 'yes'; }
-  else if(el.name === 'wgoal'){ const g = GOALS[el.value], p = state.plan; if(p.goal !== el.value) p.saved = 0; p.goal = el.value; p.name = g.name; p.target = g.target; save(); render(); return; }
+  else if(el.id==='wCustomName'){state.plan.name=el.value;save();return;}
+  else if(el.name === 'wgoal'){ const g = GOALS[el.value], p = state.plan; if(p.goal===el.value)return; p.saved = 0; p.goal = el.value; p.name = el.value==='custom'?'':g.name; p.target = g.target; save(); render(); if(el.value==='custom')$('#wCustomName').focus(); return; }
   else if(el.name === 'wfree'){ state.plan.free = Number(el.value); save(); render(); return; }
   else if(el.name === 'wmode'){ state.plan.mode = el.value; save(); return; }
   else if(d.w){
