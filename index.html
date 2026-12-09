@@ -359,13 +359,23 @@ footer p{max-width:46em}
 
 .home-idea .stage{margin-top:16px;overflow:visible}.home-idea{margin-bottom:16px}.idea-title{font-family:var(--display);font-size:clamp(42px,8vw,100px);line-height:1;margin:16px 0 24px;color:inherit}.home-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}.home-choices .btn{min-height:56px;height:auto;white-space:normal;text-align:center}.hero-note{margin-top:20px}
 @media(max-width:400px){.home-choices{grid-template-columns:1fr}}
+
+.ud-intro{background:none;padding:24px;min-height:100vh;min-height:100svh}
+.ud-intro>.ud-card{width:min(420px,85vw);height:auto;aspect-ratio:1.5;border-radius:0}
+.ud-intro>.ud-card.is-on,.ud-intro>.ud-card:hover{transform:scale(1.05)}
+.home-evidence,.home-idea{margin:0 0 24px;width:100%;padding:0}
+.home-evidence .stage,.home-idea .stage{margin:0;min-height:clamp(300px,48vh,520px);display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,5vw,64px)}
+.home-evidence .cap,.home-idea .cap{max-width:70ch;font-size:clamp(16px,1.8vw,23px);line-height:1.6}
+.home-evidence .giant{margin:12px 0}
+.home-choices{margin:0 0 24px;gap:16px}
+.home-choices .btn{min-height:76px;font-size:clamp(14px,2vw,20px)}
+@media(min-width:1000px){.home-evidence,.home-idea,.home-choices{margin-left:calc(-.22 * (100vw - 2 * var(--px)));width:calc(100vw - 2 * var(--px))}}
 </style>
 </head>
 <body>
 <section class="ud-intro" id="udIntro" aria-label="CashDash by MODOM">
   <!-- From Uiverse.io by Smit-Prajapati - https://uiverse.io/Smit-Prajapati/spicy-rat-83
        MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati) -->
-  <div class="hero-layout"><div class="hero-brand">
   <button class="ud-card" id="udCard" aria-label="CashDash by MODOM. Go to the page">
     <span class="ud-border"></span>
     <span class="ud-content">
@@ -374,9 +384,7 @@ footer p{max-width:46em}
     </span>
     <span class="ud-bottom-text">learn · plan · save</span>
   </button>
-  <div class="hero-sample" aria-label="Illustrative savings progress"><div class="hero-sample-top"><span>YOUR NEXT GOAL</span><span>EXAMPLE</span></div><strong>€320 <small>/ €800</small></strong><div class="hero-track"><span></span></div><div class="hero-sample-top"><span>40% saved</span><span>At your own pace</span></div></div></div>
-  <div class="hero-copy"><span class="hero-kicker">■ MONEY BASICS FOR REAL LIFE</span><h1>Make money<br>make sense.</h1><p>First salary. First flat. Your next goal. Learn the basics and build a savings plan that fits your life.</p><p class="hero-note">No sign-up. No bank connection.</p></div></div>
-  <button class="ud-hint" id="udHint">Explore CashDash</button>
+  <button class="ud-hint" id="udHint">Scroll down</button>
 </section>
 <div class="wrap">
   <header class="top">
@@ -758,9 +766,9 @@ function renderF4(){
 }
 function renderHome(){
  const m=moneyState(),p=state.plan;
- return ` <section class="bleed home-evidence" aria-label="Why CashDash exists"><div class="stage glow-board"><p class="giant"><span class="count" data-count="56" data-suffix="%">56%</span></p><p class="cap">According to Deloitte’s Gen Z Survey, 56% of Gen Zs live paycheck to paycheck and cost of living has been their top financial worry for five straight years—which is why our app focuses on small, step-by-step course corrections instead of unrealistic monthly budgets.</p><p class="src">Source: Deloitte’s Gen Z Survey</p></div></section>
+ return ` <section class="bleed home-evidence" aria-label="Why CashDash exists"><div class="stage glow-board"><p class="src">01 / THE PROBLEM</p><p class="giant"><span class="count" data-count="56" data-suffix="%">56%</span></p><p class="cap">According to Deloitte’s Gen Z Survey, 56% of Gen Zs live paycheck to paycheck and cost of living has been their top financial worry for five straight years—which is why our app focuses on small, step-by-step course corrections instead of unrealistic monthly budgets.</p><p class="src">Source: Deloitte’s Gen Z Survey</p></div></section>
 
- <section class="bleed home-idea" aria-label="The idea behind CashDash"><div class="stage glow-board"><p class="src">THE IDEA BEHIND CASHDASH</p><h2 class="idea-title">Learn. Plan. Save.</h2><p class="cap">Money basics for real life. Understand your first salary, rent, inflation and credit through short interactive lessons. Then turn what you learn into a savings goal that fits your life.</p><p class="cap">Small steps. Real understanding. Your own pace.</p></div></section>
+ <section class="bleed home-idea" aria-label="The idea behind CashDash"><div class="stage glow-board"><p class="src">02 / THE IDEA BEHIND CASHDASH</p><h2 class="idea-title">Learn. Plan. Save.</h2><p class="cap">Money basics for real life. Understand your first salary, rent, inflation and credit through short interactive lessons. Then turn what you learn into a savings goal that fits your life.</p><p class="cap">Small steps. Real understanding. Your own pace.</p></div></section>
  <section class="home-choices" aria-label="Choose your next step"><button class="btn" data-act="money">${m.done.length?'Continue learning':'Start learning'}</button><button class="btn ghost" data-act="plan">${p.setupDone?'My savings plan':'Start saving'}</button></section>
  <details class="card"><summary>About CashDash</summary><p>Practice with fictional examples. Your entries stay on this device. No real money is moved.</p><p><button class="link" data-act="dashDemo">Try the sample journey</button></p><p><button class="link" data-act="reset">${resetArmed?'Tap again to reset everything':'Reset local data'}</button></p></details>`;
 }
