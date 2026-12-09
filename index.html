@@ -389,6 +389,7 @@ footer p{max-width:46em}
 .card.game .lvl{flex-wrap:wrap}.friend-path-label{overflow-wrap:anywhere}
 #phoneQR{box-sizing:border-box;max-width:calc(100vw - 24px)}#phoneQR .qr{max-width:100%;height:auto}
 }
+.ud-bottom-text{white-space:normal;text-align:center;max-width:90%;font-size:clamp(9px,2.4vw,13px)}
 </style>
 </head>
 <body>
@@ -401,7 +402,7 @@ footer p{max-width:46em}
       <span class="ud-logo"><span class="ud-word" id="udWord">CashDash</span><span class="ud-trail"></span></span>
       <span class="ud-logo-bottom-text">BY MODOM</span>
     </span>
-    <span class="ud-bottom-text">learn · plan · save</span>
+    <span class="ud-bottom-text">The bank young people skip, made worth choosing.</span>
   </button>
   <button class="ud-hint" id="udHint">Scroll down</button>
 </section>
@@ -794,18 +795,17 @@ function renderF4(){
  const segs={firstjob:['First-job student','Understand take-home pay','Unfamiliar deductions','Confidence reading a payslip',0],flat:['First-time renter','Budget move-in costs','Surprise deposits and bills','Know upfront cash needed',1]};
  const a=segs[m.segment]||segs.firstjob;
  const payers={university:'Student support and financial literacy',employer:'First-job onboarding and employee education',bank:'Financial education and customer engagement',student:'Direct willingness to pay for practical learning'};
- return `<p><button class="link" data-act="home">‹ Back</button></p><section class="intro"><h1>Why it works</h1><p class="lede">F4 / Management thinking built into the learning journey.</p></section><section class="card"><h2>Value Proposition Canvas</h2><div class="nav"><button class="btn ${m.segment==='firstjob'?'':'ghost'}" data-act="f4Segment" data-k="firstjob">First salary</button><button class="btn ${m.segment==='flat'?'':'ghost'}" data-act="f4Segment" data-k="flat">First flat</button></div><h3>${a[0]}</h3><p><strong>Job:</strong> ${a[1]}<br><strong>Pain:</strong> ${a[2]}<br><strong>Gain:</strong> ${a[3]}</p><p><strong>Product:</strong> ${moneyLessons[a[4]].title} scenario.<br><strong>Pain reliever:</strong> instant worked explanation.<br><strong>Gain creator:</strong> practise before a real decision.</p><button class="btn" data-act="moneyLesson" data-k="${a[4]}">Test this value proposition</button></section>
+ return `<p><button class="link" data-act="home">‹ Back</button></p><section class="intro"><h1>Customer side: why young people would choose the bank's offer.</h1><p class="lede">F4 / Management thinking built into the learning journey.</p></section><section class="card"><h2>Value Proposition Canvas</h2><div class="nav"><button class="btn ${m.segment==='firstjob'?'':'ghost'}" data-act="f4Segment" data-k="firstjob">First salary</button><button class="btn ${m.segment==='flat'?'':'ghost'}" data-act="f4Segment" data-k="flat">First flat</button></div><h3>${a[0]}</h3><p><strong>Job:</strong> ${a[1]}<br><strong>Pain:</strong> ${a[2]}<br><strong>Gain:</strong> ${a[3]}</p><p><strong>Product:</strong> ${moneyLessons[a[4]].title} scenario.<br><strong>Pain reliever:</strong> instant worked explanation.<br><strong>Gain creator:</strong> practise before a real decision.</p><button class="btn" data-act="moneyLesson" data-k="${a[4]}">Test this value proposition</button></section>
  <section class="card"><h2>Who pays?</h2><p>Hypothesis: institutional funding could keep learning free for students. Select a potential payer.</p><div class="dash-badges">${Object.keys(payers).map(k=>'<button class="btn '+(m.payer===k?'':'ghost')+' money-choice" data-act="f4Payer" data-k="'+k+'">'+k+'</button>').join('')}</div><p><strong>Value to payer:</strong> ${payers[m.payer]}</p><p class="muted">Validate willingness to pay with interviews; no partnership or revenue is established.</p></section>
  <section class="card"><h2>Rogers / adoption</h2><p>Relative advantage: worked real-life examples. Compatibility: first salary and rent. Low complexity: one question at a time. Trialability: no login. Observability: visible lesson completion.</p><button class="btn ghost" data-act="money">Try the learning flow</button></section>
  <section class="card"><h2>Rapid prototyping</h2><p>Test task: ask a real participant to finish the first salary lesson without help, explain net pay, and open the planner. Record completion, confusion and feedback; revise and retest.</p><p>Local prototype feedback: ${m.feedback.length} entries; useful: ${m.feedback.filter(x=>x.kind==='useful').length}; needs improvement: ${m.feedback.filter(x=>x.kind==='unclear').length}.</p><p class="muted">These counts are local interactions, not verified research participants.</p></section>`;
 }
 function renderHome(){
- const m=moneyState(),p=state.plan;
- return ` <section class="bleed home-evidence" aria-label="Why CashDash exists"><div class="stage glow-board"><p class="src">01 / THE PROBLEM</p><p class="giant"><span class="count" data-count="56" data-suffix="%">56%</span></p><p class="cap">According to Deloitte’s Gen Z Survey, 56% of Gen Zs live paycheck to paycheck and cost of living has been their top financial worry for five straight years—which is why our app focuses on small, step-by-step course corrections instead of unrealistic monthly budgets.</p><p class="src">Source: Deloitte’s Gen Z Survey</p></div></section>
-
- <section class="bleed home-idea" aria-label="The idea behind CashDash"><div class="stage glow-board"><p class="src">02 / THE IDEA BEHIND CASHDASH</p><h2 class="idea-title">Learn. Plan. Save.</h2><p class="cap">Money basics for real life. Understand your first salary, rent, inflation and credit through short interactive lessons. Then turn what you learn into a savings goal that fits your life. Fresh learning tasks every week, so you can build your financial knowledge one step at a time.</p><p class="cap">Small steps. Real understanding. Your own pace.</p></div></section>
- <section class="home-choices" aria-label="Choose your next step"><button class="btn" data-act="money">${m.done.length?'Continue learning':'Start learning'}</button><button class="btn ghost" data-act="plan">${p.setupDone?'My savings plan':'Start saving'}</button></section>
- <details class="card"><summary>About CashDash</summary><p>Practice with fictional examples. Your entries stay on this device. No real money is moved.</p><p><button class="link" data-act="dashDemo">Try the sample journey</button></p><p><button class="link" data-act="reset">${resetArmed?'Tap again to reset everything':'Reset local data'}</button></p></details>`;
+ return `<section class="bleed home-evidence"><div class="stage glow-board"><p class="src">01 / THE BANK YOUNG PEOPLE SKIP</p><p class="giant"><span class="count" data-count="63" data-suffix="%">63%</span></p><p class="cap">Over 63% of Revolut's new customers joined through word of mouth or referrals. Young people open their first account in a fintech app and skip the traditional bank. The bank risks losing future mortgage, savings and investment customers. Copying the app alone may not win them back: fintech competes strongly on speed and cost.</p><p class="src">Source: Revolut 2025 results (provided figure; verification pending)</p></div></section>
+ <section class="bleed home-idea"><div class="stage glow-board"><p class="src">02 / OUR ANSWER</p><h2 class="idea-title">Win them with what only a bank has.</h2><p class="cap">CashDash is the bank's offer for the first job and the first flat: short money-basics lessons, a savings goal that fits real life, and proposed bank rewards, such as a mortgage information session at 50% and a talk with a real adviser at 75%. A trusted adviser and mortgage expertise can help distinguish a bank's offer.</p><p class="cap">Friends cheer each other's saving, so the bank can grow by word of mouth too. Fresh learning tasks every Monday.</p></div></section>
+ <section class="home-choices"><button class="btn" data-act="money">Try it as a young customer</button><button class="btn ghost" data-act="plan">Start saving</button></section>
+ <section class="card"><p class="src">03 / FOR THE BANK TEAM</p><h2>How might the bank win young customers without copying the fintech app?</h2><button class="btn ghost" data-act="goto" data-step="0">For the bank: find the opportunity</button><p><button class="link" data-act="f4">Customer side: why young people would choose the bank's offer</button></p></section>
+ <details class="card"><summary>About CashDash</summary><p>Prototype with fictional examples and proposed rewards. No bank partnership or real money transfers. Your entries stay on this device.</p><p><button class="link" data-act="dashDemo">Try the sample journey</button></p><p><button class="link" data-act="reset">${resetArmed?'Tap again to reset everything':'Reset local data'}</button></p></details>`;
 }
 
 function step0(){
@@ -1084,6 +1084,7 @@ function renderPlan(){
     <div class="logrow"><input type="number" inputmode="numeric" id="logAmt" placeholder="0" min="0"><button class="btn" data-act="logMonth">Log this month</button></div>
     <p class="muted">Log what you actually saved. It is fine to save less or skip a month.</p>
   </section>
+  <section class="card"><h2>Bank rewards · concept</h2><p><strong>50% · Bank-only concept</strong> — Mortgage information session</p><p><strong>75% · Bank-only concept</strong> — Talk with a real adviser</p><p class="muted">Illustrative milestones, not actual offers or eligibility. Financial guidance should be available regardless of savings progress.</p></section>
   ${dashCorrection(p)}
   ${dashExtras(p)}
 
