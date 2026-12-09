@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HypeCheck: evidence before hype</title>
-<meta name="description" content="A student investment club checks a social-media tip in four steps before buying.">
+<title>BankEdge: win young customers without copying the app</title>
+<meta name="description" content="A bank team finds where it can win young customers that fintech apps cannot copy, step by step with the course models.">
 <meta name="theme-color" content="#EEF1F6">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='11' width='14' height='10' rx='5' fill='%23E0336B'/%3E%3Crect x='16' y='11' width='14' height='10' rx='5' fill='%230F6E62'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='11' width='14' height='10' rx='5' fill='%236B4EFF'/%3E%3Crect x='16' y='11' width='14' height='10' rx='5' fill='%230F6E62'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#EEF1F6; --paper:#FFFFFF; --ink:#1B2440; --muted:#566079; --line:#D3DAE6;
-  --hype:#E0336B; --hype-bg:#FDE6EE; --ev:#0F6E62; --ev-bg:#DCF1EB;
+  --fin:#5B3FE0; --fin-bg:#ECE8FF; --bank:#0F6E62; --bank-bg:#DCF1EB;
   --warn:#8A5300; --warn-bg:#FFF0D2; --stop:#A3122F; --stop-bg:#FBE3E8; --focus:#2F5BEA;
   --display:'Bricolage Grotesque',system-ui,sans-serif;
   --body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -21,172 +21,129 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--body)}
-.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
 h1,h2,h3{font-family:var(--display);line-height:1.15;letter-spacing:-.015em;margin:0}
 h1{font-size:34px;font-weight:800}
 h2{font-size:24px;font-weight:800}
 h3{font-size:19px;font-weight:600;margin-top:22px}
 p{margin:8px 0}
-a{color:var(--ink)}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-
-/* header */
-.top{padding:20px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.02em;text-decoration:none;color:var(--ink);background:none;border:0;padding:0;cursor:pointer}
-.mark{display:inline-flex;width:34px;height:12px;border-radius:6px;overflow:hidden}
-.mark i{flex:1;background:var(--hype)}.mark i+i{background:var(--ev)}
-.example{font-size:14px;color:var(--muted)}
-
-/* intro */
-.intro{padding:22px 0 6px}
-.lede{font-size:19px;color:var(--muted);max-width:34em}
-.fact{border-left:4px solid var(--hype);padding:4px 0 4px 12px;margin:14px 0 0;font-weight:700}
-.fact .muted{display:block;font-weight:400;font-size:14px}
-.qr{display:block;border-radius:8px;background:#fff}
 summary{cursor:pointer}
 
-/* generic */
+.top{padding:20px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.02em;color:var(--ink);background:none;border:0;padding:0;cursor:pointer}
+.mark{display:inline-flex;width:34px;height:12px;border-radius:6px;overflow:hidden}
+.mark i{flex:1;background:var(--fin)}.mark i+i{background:var(--bank)}
+.example{font-size:14px;color:var(--muted)}
+
+.intro{padding:22px 0 6px}
+.lede{font-size:19px;color:var(--muted);max-width:34em}
+.fact{border-left:4px solid var(--fin);padding:4px 0 4px 12px;margin:14px 0 0;font-weight:700}
+.fact .muted{display:block;font-weight:400;font-size:14px}
+
 .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink)}
-.btn:disabled{opacity:.4;cursor:not-allowed}
 .link{background:none;border:0;padding:4px 0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:700}
 .muted{color:var(--muted)}
-.err{color:var(--stop);font-weight:700;min-height:0;margin:6px 0 0}
-.err:empty{display:none}
 label{display:block;font-weight:700;margin:14px 0 0}
 label .hint{font-weight:400;color:var(--muted)}
-input[type=text],input[type=url],input[type=number],select,textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:400}
-textarea{min-height:64px;resize:vertical}
+input[type=text],select,textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:400}
+textarea{min-height:70px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(47,91,234,.25)}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:10px 0 0}
 .check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink);flex:none}
 fieldset{border:0;padding:0;margin:18px 0 0}
-legend{font-weight:700;padding:0}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-@media (max-width:480px){.grid2{grid-template-columns:1fr}}
+legend{font-weight:700;padding:0;font-family:var(--display);font-size:19px}
 
-/* source chips */
-.src{display:inline-block;font-size:14px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--ev-bg);color:var(--ev)}
-.src.social{background:var(--hype-bg);color:var(--hype)}
+.model{display:inline-block;font-size:14px;font-weight:700;color:var(--bank);background:var(--bank-bg);border-radius:999px;padding:3px 11px;margin:8px 0 0}
+.why{color:var(--muted)}
 
-/* tip cards */
-.tip{display:grid;gap:8px}
-.tip-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.tip-head h3{margin:0;font-size:21px}
-blockquote{margin:0;padding:6px 0 6px 14px;border-left:4px solid var(--ev);font-size:18px}
-blockquote.social{border-color:var(--hype)}
-.who{font-size:14px;color:var(--muted)}
-.postlink{font-size:15px;font-weight:700}
-.crowd{font-size:15px;margin:4px 0 0;padding:8px 10px;border-radius:10px;background:var(--hype-bg)}
-.status{font-size:15px;font-weight:700}
-.status.buy{color:var(--ev)}.status.wait{color:var(--warn)}.status.skip{color:var(--muted)}
-.tip .btn{justify-self:start}
-
-/* how it works */
 .how ol{list-style:none;padding:0;margin:10px 0 0;counter-reset:s}
-.how li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.how li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
 .how li:first-child{border-top:0}
 .how li::before{content:counter(s);grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
 .how strong{font-family:var(--display);font-size:18px}
 .how span{color:var(--muted)}
 
-/* model tag */
-.model{display:inline-block;font-size:14px;font-weight:700;color:var(--ev);background:var(--ev-bg);border-radius:999px;padding:3px 11px;margin:8px 0 0}
-.why{color:var(--muted)}
-
-/* stepper */
 .stepper{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0;margin:16px 0 4px}
 .stepper button{width:100%;text-align:left;background:none;border:0;border-top:4px solid var(--line);padding:8px 0 0;cursor:pointer;font-size:14px;color:var(--muted)}
 .stepper .done button{border-color:var(--ink);color:var(--ink)}
 .stepper .now button{border-color:var(--ink);color:var(--ink);font-weight:700}
-.stepper b{display:block;font-size:13px;font-weight:400}
 
-/* tip summary in check */
-.tipmini{margin-top:12px}
-.tipmini .tip-head h3{font-size:19px}
+.segs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media (max-width:480px){.segs{grid-template-columns:1fr}}
+.segs label{margin:0}
+.segs input{position:absolute;opacity:0;pointer-events:none}
+.segs span{display:block;height:100%;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font-weight:400}
+.segs b{display:block;font-family:var(--display);font-size:17px}
+.segs input:checked+span{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.segs input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
 
-/* tug of war */
-.tug{margin:12px 0 4px}
-.tug-labels{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:6px}
-.tug-labels .h{color:var(--hype)}.tug-labels .e{color:var(--ev)}
-.tug-bar{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--hype) 0%,var(--hype-bg) 50%,var(--ev-bg) 50%,var(--ev) 100%)}
-.tug-zero{position:absolute;left:calc(50% - 1px);top:-5px;bottom:-5px;width:2px;background:var(--ink)}
-.tug-dot{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--paper);border:4px solid var(--ink);transition:left .5s ease}
-.tug-scale{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
-.tug-labels .bal{color:var(--muted)}.tug-labels .bal.h{color:var(--hype)}.tug-labels .bal.e{color:var(--ev)}
-.tug.big .tug-bar{height:22px;border-radius:11px}
-.tug.big .tug-dot{width:30px;height:30px;margin:-15px 0 0 -15px}
-.tug.big .tug-labels{font-size:18px;font-family:var(--display)}
+.ftable{width:100%;border-collapse:collapse;margin-top:12px}
+.ftable th{text-align:left;font-size:13px;color:var(--muted);padding:4px 4px 4px 0;vertical-align:bottom}
+.ftable td{padding:8px 4px 8px 0;border-top:1px solid var(--line);vertical-align:top}
+.ftable td:first-child{width:40%}
+.ftable select{margin:0;padding:8px 6px;min-width:52px}
+.ftable .flabel{font-weight:700}
+.q{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-top:4px}
+.q.win{background:var(--bank-bg);color:var(--bank)}
+.q.basics{background:var(--fin-bg);color:var(--fin)}
+.q.extra{background:var(--bg);color:var(--ink)}
+.q.skip{background:var(--bg);color:var(--muted)}
+.th-bank{color:var(--bank)!important}.th-fin{color:var(--fin)!important}
 
-/* warnings */
+.threat{display:inline-block;font-weight:700;padding:3px 12px;border-radius:999px;margin-top:8px}
+.threat.High{background:var(--stop-bg);color:var(--stop)}
+.threat.Medium{background:var(--warn-bg);color:var(--warn)}
+.threat.Low{background:var(--bank-bg);color:var(--bank)}
+.trend{display:grid;grid-template-columns:1fr 150px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.trend select{margin:0}
+.trend small{display:block;color:var(--muted)}
+@media (max-width:480px){.trend{grid-template-columns:1fr}}
+
+.map{display:grid;grid-template-columns:24px 1fr 1fr;grid-template-rows:1fr 1fr 24px;gap:6px;margin-top:14px}
+.quad{border-radius:12px;padding:10px;min-height:120px}
+.quad h4{margin:0 0 6px;font-family:var(--display);font-size:16px}
+.quad.win{background:var(--bank-bg)}.quad.win h4{color:var(--bank)}
+.quad.basics{background:var(--fin-bg)}.quad.basics h4{color:var(--fin)}
+.quad.extra,.quad.skip{background:var(--bg)}
+.chip{display:inline-block;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:14px;margin:0 4px 4px 0}
+.axis{font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.axis.y{writing-mode:vertical-rl;transform:rotate(180deg);grid-row:1 / span 2}
+.axis.x{grid-column:2 / span 2;justify-content:space-between}
+.ops{padding-left:20px}
+.ops li{margin:6px 0}
+
+.seg2{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.seg2 label{margin:0}
+.seg2 input{position:absolute;opacity:0;pointer-events:none}
+.seg2 span{display:inline-block;padding:9px 14px;border:2px solid var(--line);border-radius:10px;cursor:pointer;background:#fff}
+.seg2 input:checked+span{border-color:var(--ink);background:var(--ink);color:#fff}
+.seg2 input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+
 .warn{border-left:5px solid var(--warn);background:var(--warn-bg);padding:10px 12px;border-radius:0 10px 10px 0;margin:10px 0}
 .warn.stop{border-color:var(--stop);background:var(--stop-bg)}
 .warn b{display:block}
 .warn .mdl{font-size:14px;color:var(--muted)}
-.warn .todo{margin:4px 0 0}
-.ok{color:var(--ev);font-weight:700;margin:12px 0 0}
+.warn p{margin:4px 0 0}
+.ok{color:var(--bank);font-weight:700;margin:12px 0 0}
 
-/* evidence */
-.tally{display:flex;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
-.tally span{font-weight:700;padding:4px 12px;border-radius:999px}
-.tally .f{background:var(--ev-bg);color:var(--ev)}
-.tally .a{background:var(--hype-bg);color:var(--hype)}
-.evlist{list-style:none;padding:0;margin:8px 0}
-.evlist li{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
-.evlist .dir{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--ev-bg);color:var(--ev)}
-.evlist .against .dir{background:var(--hype-bg);color:var(--hype)}
-.evlist .meta{grid-column:2;font-size:14px;color:var(--muted)}
-.addbox{border:1.5px dashed var(--line);border-radius:12px;padding:4px 14px 14px;margin-top:10px}
-.seg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.seg label{margin:0;font-weight:700}
-.seg input{position:absolute;opacity:0;pointer-events:none}
-.seg span{display:inline-block;padding:9px 14px;border:2px solid var(--line);border-radius:10px;cursor:pointer;background:#fff}
-.seg input:checked+span{border-color:var(--ink);background:var(--ink);color:#fff}
-.seg input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
-
-/* risk */
-table.cases{width:100%;border-collapse:collapse;margin-top:14px}
-.cases th{text-align:left;font-size:14px;color:var(--muted);font-weight:700;padding:4px 6px 4px 0}
-.cases td{padding:4px 6px 4px 0}
-.cases td:first-child{font-weight:700;width:30%}
-.cases input{margin:0}
-.calc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}
-.calc div{background:var(--bg);border-radius:10px;padding:10px}
-.calc b{display:block;font-family:var(--display);font-size:22px}
-.calc small{color:var(--muted)}
-@media (max-width:480px){.calc{grid-template-columns:1fr}}
-
-/* vote */
-.devil{background:var(--bg);border-radius:12px;padding:12px 14px;margin:14px 0}
-.members{list-style:none;padding:0;margin:10px 0}
-.members li{border-top:1px solid var(--line)}
-.members button{display:flex;justify-content:space-between;width:100%;padding:12px 0;background:none;border:0;cursor:pointer;text-align:left}
-.members button:disabled{cursor:default}
-.members .name{font-weight:700}
-.members .state{color:var(--muted)}
-.members .voted .state{color:var(--ev);font-weight:700}
-.voter{border:2px solid var(--ink);border-radius:12px;padding:14px;margin:12px 0}
-.conf{display:flex;align-items:center;gap:12px}
-.conf input{flex:1;accent-color:var(--ink)}
-.conf output{font-weight:700;min-width:3.5em;text-align:right}
-
-/* nav */
 .nav{display:flex;justify-content:space-between;gap:10px;margin:18px 0 10px;flex-wrap:wrap}
 .nav .btn:only-child{margin-left:auto}
 
-/* result */
 .verdict{border-radius:14px;padding:16px;margin:14px 0;background:var(--bg)}
-.verdict h2{font-size:32px}
-.verdict.buy{background:var(--ev-bg)}.verdict.buy h2{color:var(--ev)}
-.verdict.wait{background:var(--warn-bg)}.verdict.wait h2{color:var(--warn)}
-.verdict.skip h2{color:var(--muted)}
+.verdict h2{font-size:30px}
+.verdict.strong{background:var(--bank-bg)}.verdict.strong h2{color:var(--bank)}
+.verdict.promising{background:var(--warn-bg)}.verdict.promising h2{color:var(--warn)}
+.verdict.rethink{background:var(--stop-bg)}.verdict.rethink h2{color:var(--stop)}
+.pitch{font-family:var(--display);font-size:22px;line-height:1.3;font-weight:600;border-left:5px solid var(--bank);padding-left:14px;margin:16px 0}
 dl.sum{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:10px 0}
 dl.sum dt{font-weight:700}
 dl.sum dd{margin:0}
+.qr{display:block;border-radius:8px;background:#fff}
 
-/* footer, toast */
 footer{padding:26px 0 40px;font-size:14px;color:var(--muted)}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
@@ -196,621 +153,353 @@ footer{padding:26px 0 40px;font-size:14px;color:var(--muted)}
 <body>
 <div class="wrap">
   <header class="top">
-    <button class="brand" data-act="home" aria-label="HypeCheck, back to all tips"><span class="mark" aria-hidden="true"><i></i><i></i></span>HypeCheck</button>
+    <button class="brand" data-act="home" aria-label="BankEdge, back to the start"><span class="mark" aria-hidden="true"><i></i><i></i></span>BankEdge</button>
     <span class="example">Example data</span>
   </header>
   <main id="app"></main>
   <footer>
-    All people, posts and club numbers in this app are invented example data. Lines marked "Real Stocktwits data" are a snapshot taken on 9 Dec 2026. HypeCheck is a student hackathon project for practising group decisions, not investment advice.
+    The bank, the people and the ratings in this app are invented example data for a student hackathon. The Revolut figures come from Revolut's 2025 results (March 2026).
   </footer>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
-const KEY = 'hypecheck.v2';
+const KEY = 'bankedge.v1';
 
-const TIP_SOURCES = {tiktok:'TikTok', instagram:'Instagram', youtube:'YouTube', groupchat:'Group chat', friend:'A friend', news:'News article', research:'Research report'};
-const SOCIAL = ['tiktok','instagram','youtube','groupchat','friend'];
-const EV_SOURCES = {
-  report:  {label:'Company report or fund factsheet', w:12, kind:'strong'},
-  official:{label:'Official statistics', w:12, kind:'strong'},
-  research:{label:'Analyst or research report', w:12, kind:'strong'},
-  news:    {label:'News article', w:6, kind:'medium'},
-  social:  {label:'Social media post', w:2, kind:'weak'},
-  chat:    {label:'Group chat or a friend', w:2, kind:'weak'}
+const SEGMENTS = {
+  student: {title:'Students, 18–21', desc:'First own account, student life, little money'},
+  firstjob:{title:'First job, first flat, 22–26', desc:'First salary, renting or buying a first home'},
+  abroad:  {title:'Studying or working abroad', desc:'Erasmus, summer jobs, several currencies'},
+  founder: {title:'Side hustle or first business', desc:'Selling online, freelancing, first invoices'}
 };
-const KIND_LABEL = {strong:'strong source', medium:'medium source', weak:'weak source'};
-const HYPE_WORDS = ['moon','rocket','\u{1F680}','10x','100x','everyone','guaranteed',"can't lose",'cant lose','now or never','explode','viral','fomo','easy money','sure thing','last chance','get in now','before monday'];
+const JOBS = {
+  salary:'Get my first salary paid', flat:'Rent or buy my first flat', split:'Pay friends and split bills',
+  abroad:'Spend abroad without fees', save:'Save and invest small amounts', tax:'Understand my payslip and taxes',
+  borrow:'Borrow for a car or studies', business:'Run a side business'
+};
+const FACTORS = [
+  {id:'open',     label:'Open an account in minutes on the phone', short:'Fast account opening', bank:2, fin:5},
+  {id:'fx',       label:'Low fees abroad and in other currencies', short:'Low fees abroad', bank:2, fin:5},
+  {id:'split',    label:'Pay friends and split bills instantly', short:'Pay friends', bank:3, fin:5},
+  {id:'mortgage', label:'Mortgage for a first flat', short:'First-flat mortgage', bank:5, fin:1},
+  {id:'advice',   label:'A real person for big money decisions', short:'Real-person advice', bank:5, fin:1},
+  {id:'tax',      label:'Help with payslip, taxes and paperwork', short:'Payslip and tax help', bank:4, fin:1},
+  {id:'loan',     label:'Car or study loan', short:'Car or study loan', bank:4, fin:2},
+  {id:'business', label:'Business account and invoicing', short:'Business account', bank:4, fin:3},
+  {id:'trust',    label:'A local bank that has been here for decades', short:'Local trust', bank:4, fin:3}
+];
+const SEG_IMP = {
+  student: {open:5, fx:4, split:5, mortgage:1, advice:2, tax:3, loan:3, business:1, trust:2},
+  firstjob:{open:4, fx:3, split:4, mortgage:5, advice:4, tax:4, loan:3, business:1, trust:3},
+  abroad:  {open:5, fx:5, split:4, mortgage:1, advice:2, tax:4, loan:2, business:1, trust:2},
+  founder: {open:4, fx:3, split:3, mortgage:2, advice:5, tax:5, loan:4, business:5, trust:4}
+};
+const ENTRANT_Q = {
+  fast:'A young person can open a fintech account in a few minutes',
+  cheapSwitch:'Switching away from the bank costs nothing and takes no effort',
+  multiApp:'Young customers already use more than one money app',
+  referrals:'Friends invite friends to the fintech app (referral bonuses)'
+};
+const SUBSTITUTES = {
+  bnpl:'"Buy now, pay later" instead of a credit card or loan',
+  invest:'Trading and crypto apps instead of savings products',
+  p2p:'Payment apps instead of bank transfers',
+  parents:'Money from parents instead of a student loan'
+};
+const TECH = {
+  instant:{label:'Instant payments everywhere', note:'Money arrives in seconds, in any bank'},
+  openbanking:{label:'Open banking', note:'Apps can see and use bank account data, with permission'},
+  ai:{label:'AI money assistants', note:'Chat helpers that explain and plan finances'},
+  eid:{label:'Digital ID', note:'Sign up and sign contracts fully online'},
+  digitaleuro:{label:'Digital euro', note:'Central-bank money in a digital wallet (planned)'}
+};
+const Q_LABEL = {win:'Win here', basics:"Match the basics, don't copy", extra:'Nice extra', skip:'Leave to fintech'};
 const STEPS = [
-  {title:'Hypothesis', model:'Hypotheses and evidence', head:'Write the tip as a hypothesis',
-   why:'A tip says "buy". A hypothesis says what will happen, why, and what would prove it wrong. Only a hypothesis can be tested.'},
-  {title:'Evidence', model:'Biases: confirmation bias', head:'Collect evidence on both sides',
-   why:'We notice facts that agree with us and skip the rest. A fair check has at least one fact against the idea.'},
-  {title:'Risk', model:'Decisions under risk and uncertainty', head:'Size the bet to the worst case',
-   why:'Risk means you can estimate the chances. Uncertainty means you cannot. Either way, never put in more than the club can afford to lose.'},
-  {title:'Private vote', model:'Group decisions and groupthink', head:'Vote privately, then reveal',
-   why:'When people vote out loud, they copy the loudest person. Vote one by one on this phone, then reveal all votes at once.'}
+  {title:'Customers', model:'Task environment: customers', head:'Who exactly are you trying to win?',
+   why:'A bank for "young people" is a bank for nobody. Pick one group and the jobs they need done; what matters changes with the group.'},
+  {title:'Competitors', model:'Task environment: competitors', head:'Rate the bank against the fintech app',
+   why:'Rate honestly, from the young customer’s side. Importance comes from the group you picked; change it if your interview says otherwise.'},
+  {title:'Forces', model:'Five Forces: new entrants and substitutes · PESTEL: technology', head:'How strong is the pressure?',
+   why:'Fintech apps are new entrants with almost no switching cost. Other products replace bank products. Technology can hurt or help the bank.'},
+  {title:'Opportunity', model:'Opportunity discovery', head:'Find the gap fintech cannot copy',
+   why:'Copying the app means competing where fintech is already better. Look where the bank is stronger and young customers care.'}
 ];
 
 /* ---------- state ---------- */
-function newCheck(){
-  return {
-    hypothesis:{claim:'', because:'', wrongIf:'', horizon:'6 months'},
-    crowd:false, urgency:false,
-    evidence:[],
-    risk:{amount:200, maxLoss:50, noProb:false, cases:{best:{chg:'',p:''}, base:{chg:'',p:''}, worst:{chg:'',p:''}}},
-    vote:{devil:null, counter:'', votes:{}, revealed:false},
-    decided:null
-  };
+function setSegment(s, seg){
+  s.segment = seg;
+  s.factors.forEach(f => { f.imp = SEG_IMP[seg][f.id]; });
 }
 function example(){
-  const etf = newCheck();
-  etf.hypothesis = {claim:'grow in value over the next 5 years', because:'it spreads the money over about 1,500 companies in many countries, so one bad company or country does not sink it', wrongIf:'world company profits fall two years in a row, or the yearly fee goes above 0.5%', horizon:'5 years'};
-  etf.evidence = [
-    {text:'Fund factsheet: yearly fee 0.2%, about 1,500 companies inside', src:'report', dir:'for'},
-    {text:'Official statistics: over most 10-year periods, broad world stock markets ended higher', src:'official', dir:'for'},
-    {text:'Stock markets can fall 20% or more in a single year, as in 2022', src:'news', dir:'against'}
-  ];
-  etf.risk = {amount:300, maxLoss:100, noProb:false, cases:{best:{chg:25,p:25}, base:{chg:7,p:55}, worst:{chg:-30,p:20}}};
-  etf.vote = {devil:'Lukas', counter:'Fees and currency changes eat into returns, and the club could keep the money in a savings account with no risk.',
-    votes:{Ana:{choice:'buy',conf:70}, Jonas:{choice:'buy',conf:65}, Ieva:{choice:'wait',conf:50}, Lukas:{choice:'wait',conf:60}, Matas:{choice:'buy',conf:75}}, revealed:true};
-  etf.decided = {key:'buy', title:'Buy, up to €300', until:null};
-  return {
-    club:{name:'ISM Investors (example club)', members:['Ana','Jonas','Ieva','Lukas','Matas'], rules:defaultRules()},
-    tips:[
-      {id:'t1', asset:'MOD (Modine Manufacturing)', source:'tiktok', who:'@moneywithmax (example post)',
-       claim:'MOD is up 22% overnight \u{1F680} everyone on Stocktwits is bullish. Get in now before it explodes.',
-       crowd:{date:'9 Dec 2026, 09:07', rank:4, watchers:3369, bullish:88, change:22.5}, check:newCheck()},
-      {id:'t2', asset:'GME (GameStop)', source:'groupchat', who:'Club group chat (example message)',
-       claim:'GameStop is trending again. Last time people made 10x, we need to get in now or never.',
-       crowd:{date:'9 Dec 2026, 09:07', rank:2, watchers:308146, bullish:84, change:-4.8}, check:newCheck()},
-      {id:'t3', asset:'World Index ETF', source:'research', who:'Bank research note (example)',
-       claim:'A low-fee world index fund is a simple long-term base for a small portfolio.', check:etf}
-    ]
+  const s = {
+    bank:'Baltic Savings Bank (example)', competitor:'Revolut',
+    persona:'Ugnė, 24, first job in Vilnius, rents with a friend (example)',
+    segment:'firstjob', jobs:['salary','flat','split'],
+    factors: FACTORS.map(f => ({id:f.id, bank:f.bank, fin:f.fin, imp:3})),
+    entrants:{fast:true, cheapSwitch:true, multiApp:true, referrals:true},
+    substitutes:{bnpl:true, invest:true, p2p:true, parents:false},
+    tech:{instant:'both', openbanking:'both', ai:'opp', eid:'opp', digitaleuro:'both'},
+    idea:{title:'', factor:'', text:'', shareable:null}
   };
-}
-function defaultRules(){ return {evidenceToBuy:60, votesToBuy:'half', anonymous:true}; }
-const VOTE_RULES = {half:'more than half', twothirds:'at least two thirds', all:'everyone'};
-function load(){
-  let s = null;
-  try{ const raw = localStorage.getItem(KEY); if(raw) s = JSON.parse(raw); }catch(e){}
-  s = s || example();
-  s.club.rules = Object.assign(defaultRules(), s.club.rules || {});
+  setSegment(s, 'firstjob');
   return s;
 }
-function buyRuleMet(c){
-  const v = memberVotes(c), buys = v.filter(x => x.choice === 'buy').length, r = state.club.rules.votesToBuy;
-  if(!v.length) return false;
-  return r === 'all' ? buys === v.length : r === 'twothirds' ? buys * 3 >= v.length * 2 : buys * 2 > v.length;
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(raw) return JSON.parse(raw); }catch(e){}
+  return example();
 }
-function ruleText(){ const r = state.club.rules; return `Club rule: buy only with evidence ${r.evidenceToBuy}+ and ${VOTE_RULES[r.votesToBuy]} of votes for buy.`; }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
 
 let state = load();
-let view = {name:'home', tipId:null, step:0, voter:null};
+let view = {name:'home', step:0};
 let resetArmed = false;
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function fmt(n){ return Math.round(n).toLocaleString('en-GB'); }
-function num(v){ return (v === '' || v == null || isNaN(v)) ? null : Number(v); }
-function tip(){ return state.tips.find(t => t.id === view.tipId); }
-function recheck(){ return new Date(Date.now() + 48*3600*1000).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'}); }
-function setPath(obj, path, val){ const k = path.split('.'); let o = obj; for(let i=0;i<k.length-1;i++) o = o[k[i]]; o[k[k.length-1]] = val; }
-function getPath(obj, path){ return path.split('.').reduce((o,k) => o == null ? o : o[k], obj); }
-function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2400); }
-function safeUrl(raw){
-  let v = String(raw || '').trim(); if(!v) return '';
-  if(!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v;
-  try{ const u = new URL(v); return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname.includes('.') ? u.href : ''; }catch(e){ return ''; }
-}
-function sourceFromUrl(raw){
-  const u = safeUrl(raw); if(!u || !/^\s*(https?:\/\/)?[^\s]+\.[^\s]+/.test(String(raw))) return null;
-  const h = new URL(u).hostname.replace(/^www\./, '');
-  if(/(^|\.)tiktok\.com$/.test(h)) return 'tiktok';
-  if(/(^|\.)instagram\.com$/.test(h)) return 'instagram';
-  if(h === 'youtu.be' || /(^|\.)youtube\.com$/.test(h)) return 'youtube';
-  return null;
-}
-function started(c){ const h = c.hypothesis; return !!(h.claim || h.because || h.wrongIf || c.evidence.length || Object.keys(c.vote.votes).length); }
+function meta(id){ return FACTORS.find(f => f.id === id); }
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200); }
 
 /* ---------- the models ---------- */
-function hypeWordsIn(t){
-  const h = t.check.hypothesis;
-  const txt = (t.claim + ' ' + h.claim + ' ' + h.because).toLowerCase();
-  return HYPE_WORDS.filter(w => txt.includes(w));
+function quadrant(f){
+  const lead = f.bank - f.fin;
+  if(f.imp >= 4) return lead > 0 ? 'win' : 'basics';
+  return lead > 0 ? 'extra' : 'skip';
 }
-function riskCalc(c){
-  const r = c.risk, cs = r.cases, keys = ['best','base','worst'];
-  const chs = keys.map(k => num(cs[k].chg)), ps = keys.map(k => num(cs[k].p));
-  const amount = num(r.amount) || 0, maxLoss = num(r.maxLoss), worst = chs[2];
-  const pFilled = ps.some(p => p !== null), pSum = ps.reduce((a,p) => a + (p || 0), 0);
-  const allChg = chs.every(x => x !== null);
-  let exp = null;
-  if(!r.noProb && allChg && ps.every(p => p !== null) && pSum === 100) exp = chs.reduce((a,ch,i) => a + ch*ps[i]/100, 0);
-  const worstLoss = worst === null ? null : (worst < 0 ? amount * (-worst) / 100 : 0);
-  const safe = (worst !== null && worst < 0 && maxLoss !== null) ? Math.floor(maxLoss / ((-worst)/100)) : null;
-  return {amount, maxLoss, worst, pFilled, pSum, allChg, exp, worstLoss, safe, complete: allChg && (r.noProb || pSum === 100)};
+function opportunities(s){
+  return s.factors.filter(f => quadrant(f) === 'win')
+    .map(f => ({...f, score: f.imp * (f.bank - f.fin)}))
+    .sort((a,b) => b.score - a.score);
 }
-function evidenceScore(t){
-  const c = t.check, h = c.hypothesis; let s = 0;
-  if(h.claim.trim() && h.because.trim()) s += 15;
-  if(h.wrongIf.trim()) s += 15;
-  s += Math.min(24, c.evidence.filter(e => e.dir === 'for').reduce((a,e) => a + (EV_SOURCES[e.src] ? EV_SOURCES[e.src].w : 0), 0));
-  if(c.evidence.some(e => e.dir === 'against')) s += 12;
-  const rc = riskCalc(c);
-  if(rc.complete) s += 10;
-  if(rc.worstLoss !== null && rc.maxLoss !== null && rc.worstLoss <= rc.maxLoss) s += 8;
-  if(c.vote.counter.trim()) s += 8;
-  if(c.vote.revealed) s += 8;
-  return Math.min(100, s);
-}
-function memberVotes(c){ return state.club.members.map(m => c.vote.votes[m]).filter(Boolean); }
-function avgConf(c){ const v = memberVotes(c); return v.length ? v.reduce((a,x) => a + x.conf, 0) / v.length : null; }
-function hypeScore(t){
-  const c = t.check; let s = 0;
-  if(SOCIAL.includes(t.source)) s += 30;
-  s += Math.min(24, hypeWordsIn(t).length * 8);
-  if(c.crowd) s += 15;
-  if(c.urgency) s += 15;
-  if(t.crowd && t.crowd.bullish >= 75) s += 10;
-  if(c.evidence.length && c.evidence.every(e => EV_SOURCES[e.src] && EV_SOURCES[e.src].kind === 'weak')) s += 8;
-  const a = avgConf(c);
-  if(c.vote.revealed && a !== null && a >= 80) s += 8;
-  return Math.min(100, s);
-}
-function warnings(t){
-  const c = t.check, h = c.hypothesis, W = [], rc = riskCalc(c);
-  const social = SOCIAL.includes(t.source), src = TIP_SOURCES[t.source] || 'social media';
-  if(t.crowd && t.crowd.bullish >= 75){
-    W.push({step:0, level:'caution', bias:'Herding: the crowd is one-sided', model:'Biases: herding',
-      text:`Real Stocktwits data: ${t.crowd.bullish}% of tagged posts are bullish and it is trending #${t.crowd.rank}. When almost everyone agrees, the price may already include the good news.`,
-      todo:'Ask what the other side knows. Look for the bearish argument before you buy.'});
-  }
-  if(social || c.crowd){
-    W.push({step:0, level:'caution', bias:'Herding', model:'Biases: herding',
-      text: social && c.crowd ? `The tip comes from ${src} and lots of people are buying right now. Buying because others buy is herding.`
-          : social ? `The tip comes from ${src}, not from a source you can check. Popular is not the same as true.`
-          : 'Lots of people are buying right now. Buying because others buy is herding.',
-      todo:'Find at least one source that is not social media before you decide.'});
-  }
-  if(!h.wrongIf.trim()){
-    W.push({step:0, level:'caution', bias:'No way to be wrong', model:'Hypotheses and evidence',
-      text:'Without an answer to "we are wrong if…", no result can ever change your mind, so the idea cannot be tested.',
-      todo:'Write one thing that would prove the hypothesis wrong.'});
-  }
-  if(c.urgency){
-    W.push({step:0, level:'caution', bias:'Fear of missing out', model:'Decisions under risk and uncertainty',
-      text:'"We have to buy today" is pressure, not evidence. Good investments are still there in 48 hours.',
-      todo:'Give yourselves a 48-hour cooling-off period.'});
-  }
-  if(c.evidence.length === 0){
-    W.push({step:1, level:'stop', bias:'Confirmation bias', model:'Biases: confirmation bias',
-      text:'There is no evidence yet, only the tip.', todo:'Add facts for and against the hypothesis.'});
-  } else if(!c.evidence.some(e => e.dir === 'against')){
-    W.push({step:1, level:'stop', bias:'Confirmation bias', model:'Biases: confirmation bias',
-      text:`All ${c.evidence.length} pieces of evidence agree with the hypothesis. That usually means nobody looked for the other side.`,
-      todo:'Add at least one fact that argues against it.'});
-  }
-  if(c.evidence.length && c.evidence.every(e => EV_SOURCES[e.src] && EV_SOURCES[e.src].kind === 'weak')){
-    W.push({step:1, level:'caution', bias:'Only weak sources', model:'Hypotheses and evidence',
-      text:'Every piece of evidence comes from social media, a friend or a group chat.',
-      todo:'Add one strong source: a company report, official statistics or a research report.'});
-  }
-  if(c.risk.noProb){
-    W.push({step:2, level:'caution', bias:'Uncertainty, not risk', model:'Decisions under risk and uncertainty',
-      text:'You cannot put chances on the outcomes, so this is a decision under uncertainty.',
-      todo:'Invest only a small test amount, or wait until you know more.'});
-  } else if(rc.pFilled && rc.pSum !== 100){
-    W.push({step:2, level:'caution', bias:'Chances do not add up', model:'Decisions under risk and uncertainty',
-      text:`The chances add up to ${rc.pSum}%, not 100%.`, todo:'Change the chances so they add up to 100%.'});
-  }
-  if(rc.worstLoss !== null && rc.maxLoss !== null && rc.worstLoss > rc.maxLoss){
-    W.push({step:2, level:'stop', bias:'Bet too big', model:'Decisions under risk and uncertainty',
-      text:`In the worst case the club loses €${fmt(rc.worstLoss)}, more than the €${fmt(rc.maxLoss)} it can afford.`,
-      todo:`Lower the amount to €${fmt(rc.safe)} or less.`});
-  }
-  if(rc.worst === null){
-    W.push({step:2, level:'caution', bias:'No worst case', model:'Decisions under risk and uncertainty',
-      text:'You have not said what happens if it goes badly.', todo:'Fill in the worst-case price change, for example -50%.'});
-  }
-  const votes = memberVotes(c);
-  if(c.vote.revealed && votes.length){
-    const a = avgConf(c);
-    if(a >= 80 && (c.evidence.length < 3 || rc.worst === null)){
-      W.push({step:3, level:'caution', bias:'Overconfidence', model:'Biases: overconfidence',
-        text:`Average confidence is ${Math.round(a)}%, but the check has only ${c.evidence.length} piece${c.evidence.length === 1 ? '' : 's'} of evidence${rc.worst === null ? ' and no worst case' : ''}.`,
-        todo:'Lower the amount, or collect more evidence before going all in.'});
-    }
-    if(votes.length > 1 && votes.every(v => v.choice === votes[0].choice) && !c.vote.counter.trim()){
-      W.push({step:3, level:'stop', bias:'Groupthink', model:'Group decisions and groupthink',
-        text:'Everyone voted the same way and nobody argued against it.',
-        todo:"Let the devil's advocate write their argument, then vote again."});
-    }
-  }
+function level(n){ return n >= 3 ? 'High' : n === 2 ? 'Medium' : 'Low'; }
+function entrantThreat(e){ return level(Object.keys(ENTRANT_Q).filter(k => e && e[k]).length); }
+function substituteThreat(x){ return level(Object.keys(SUBSTITUTES).filter(k => x && x[k]).length); }
+function warnings(s){
+  const W = [], comp = s.competitor || 'the fintech app';
+  if(!s.jobs.length) W.push({step:0, level:'caution', bias:'No customer job chosen', model:'Task environment: customers',
+    text:'Without a job to be done, you cannot tell what matters to this group.', todo:'Pick up to three jobs.'});
+  if(s.jobs.length > 3) W.push({step:0, level:'caution', bias:'Too broad', model:'Task environment: customers',
+    text:`${s.jobs.length} jobs at once: a bank that tries to do everything for young people looks like every other bank.`, todo:'Keep the three that matter most.'});
+  if(!opportunities(s).length) W.push({step:1, level:'stop', bias:'No advantage that matters', model:'Task environment: competitors',
+    text:`For this group, ${comp} is as good or better on everything that matters.`, todo:'Pick another customer group, or look for a strength the bank already has.'});
+  if(entrantThreat(s.entrants) === 'High') W.push({step:2, level:'caution', bias:'High threat of new entrants', model:'Five Forces: new entrants',
+    text:'Revolut had 68.3 million retail customers at the end of 2025 and gained 16 million in that year, over 63% of them through word of mouth or referrals.',
+    todo:'Do not race them on speed. Compete where switching to an app does not help the customer.'});
+  if(substituteThreat(s.substitutes) === 'High') W.push({step:2, level:'caution', bias:'Many substitutes', model:'Five Forces: substitutes',
+    text:'Young people already replace several bank products with other things.', todo:'Choose a job where the substitutes are weak.'});
+  const t = Object.values(s.tech);
+  if(t.length && t.every(v => v === 'threat')) W.push({step:2, level:'caution', bias:'Only threats', model:'PESTEL: technology',
+    text:'Every technology trend is marked as a threat.', todo:'Ask how the bank could use each one first. Opportunity discovery starts with change.'});
+  const i = s.idea, f = s.factors.find(x => x.id === i.factor);
+  if(i.title.trim() && !f) W.push({step:3, level:'caution', bias:'Idea not linked to a strength', model:'Opportunity discovery',
+    text:'The idea is not linked to anything the customers care about.', todo:'Choose what the idea builds on.'});
+  if(f && f.bank <= f.fin) W.push({step:3, level:'stop', bias:'Copycat', model:'Five Forces: new entrants',
+    text:`${meta(f.id).short}: ${comp} already does this as well or better. Young customers have it in their app today.`,
+    todo:'Build on something only the bank can offer, and just match the basics.'});
+  else if(f && f.imp < 4) W.push({step:3, level:'caution', bias:'Matters little to this group', model:'Task environment: customers',
+    text:`${meta(f.id).short} is a bank strength, but this group rates it ${f.imp} of 5.`, todo:'Pick a "Win here" strength, or another customer group.'});
+  if(i.title.trim() && i.shareable === false) W.push({step:3, level:'caution', bias:'No word of mouth', model:'Opportunity discovery',
+    text:'Over 63% of Revolut’s new customers in 2025 came through word of mouth or referrals. An idea nobody talks about grows slowly.',
+    todo:'Add something a young customer would show a friend.'});
   return W;
 }
-function majority(c){
-  const n = {buy:0, wait:0, skip:0};
-  memberVotes(c).forEach(v => n[v.choice]++);
-  const top = Object.entries(n).sort((a,b) => b[1] - a[1]);
-  return {counts:n, maj: top[0][1] > top[1][1] ? top[0][0] : 'wait'};
-}
-function verdict(t){
-  const c = t.check, E = evidenceScore(t), H = hypeScore(t), W = warnings(t), rc = riskCalc(c);
-  if(!c.vote.revealed) return {key:'open', title:'Not decided yet', why:'Finish the private vote to get a decision.'};
-  const {maj} = majority(c);
-  if(H > E) return {key:'wait', title:'Wait 48 hours', why:`Hype (${H}) is stronger than evidence (${E}). Hype fades fast: check this tip again on ${recheck()}.`};
-  if(maj === 'skip') return {key:'skip', title:'Skip it', why:'Most of the club voted to skip after looking at the evidence.'};
-  const stops = W.filter(w => w.level === 'stop'), need = state.club.rules.evidenceToBuy;
-  if(buyRuleMet(c) && E >= need && !stops.length){
-    const amt = rc.safe !== null ? Math.min(rc.amount, rc.safe) : rc.amount;
-    return {key:'buy', title:`Buy, up to €${fmt(amt)}`, why:`Evidence (${E}) beats hype (${H}), the worst case fits what the club can lose, and the vote meets the club rule (${VOTE_RULES[state.club.rules.votesToBuy]}).`};
-  }
-  return {key:'wait', title:'Wait: collect more evidence',
-    why: stops.length ? `Fix the red warnings first: ${stops.map(s => s.bias).join(', ')}.`
-       : E < need ? `Evidence is ${E} out of 100. The club rule needs ${need} or more before buying.`
-       : `Not enough buy votes: the club rule needs ${VOTE_RULES[state.club.rules.votesToBuy]} of votes for buy.`};
+function verdict(s){
+  const i = s.idea;
+  if(!i.title.trim()) return {key:'open', title:'No idea yet', why:'Use the advantage map to pick a strength, then name your idea.'};
+  const W = warnings(s), stops = W.filter(w => w.level === 'stop' && w.step === 3);
+  if(stops.length) return {key:'rethink', title: stops.some(w => w.bias === 'Copycat') ? 'Rethink: this copies the fintech app' : 'Rethink', why: stops.map(w => w.text).join(' ')};
+  const f = s.factors.find(x => x.id === i.factor);
+  if(f && quadrant(f) === 'win' && i.shareable === true && !W.some(w => w.step === 3))
+    return {key:'strong', title:'Strong opportunity', why:`It builds on something young customers rate ${f.imp} of 5, where the bank leads ${s.competitor || 'fintech'} by ${f.bank - f.fin} points, and people would tell their friends.`};
+  return {key:'promising', title:'Promising: fix the warnings', why:'The idea builds on a bank strength. Fix the yellow warnings to make it a strong opportunity.'};
 }
 
 /* ---------- pieces ---------- */
-function srcChip(s){ return `<span class="src${SOCIAL.includes(s) ? ' social' : ''}">${esc(TIP_SOURCES[s] || s)}</span>`; }
-function tug(H, E, big){
-  const b = E - H, pos = (b + 100) / 2;
-  const label = b > 0 ? '+' + b : b < 0 ? '\u2212' + Math.abs(b) : '0';
-  const side = b > 0 ? 'Evidence leads' : b < 0 ? 'Hype leads' : 'Balanced';
-  return `<div class="tug${big ? ' big' : ''}">
-    <div class="tug-labels"><span class="h">Hype ${H}</span><span class="bal ${b > 0 ? 'e' : b < 0 ? 'h' : ''}">${side}: <b>${label}</b></span><span class="e">Evidence ${E}</span></div>
-    <div class="tug-bar" role="img" aria-label="Balance ${label} on a scale from minus 100, all hype, to plus 100, all evidence. Hype ${H}, evidence ${E}.">
-      <span class="tug-zero"></span><span class="tug-dot" style="left:${pos}%"></span>
-    </div>
-    <div class="tug-scale"><span>\u2212100 all hype</span><span>0</span><span>+100 all evidence</span></div>
-  </div>`;
-}
 function warnHTML(w){
-  return `<div class="warn${w.level === 'stop' ? ' stop' : ''}"><b>${esc(w.bias)}</b><span class="mdl">Course model: ${esc(w.model)}</span><p class="todo">${esc(w.text)}</p><p class="todo"><strong>What to do:</strong> ${esc(w.todo)}</p></div>`;
+  return `<div class="warn${w.level === 'stop' ? ' stop' : ''}"><b>${esc(w.bias)}</b><span class="mdl">Course model: ${esc(w.model)}</span><p>${esc(w.text)}</p><p><strong>What to do:</strong> ${esc(w.todo)}</p></div>`;
 }
-function linkLine(t){
-  const u = safeUrl(t.link); if(!u) return '';
-  return `<a class="postlink" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Open the original post on ${esc(TIP_SOURCES[sourceFromUrl(u)] || new URL(u).hostname.replace(/^www\./, ''))}</a>`;
-}
-function crowdLine(t){
-  const d = t.crowd; if(!d) return '';
-  return `<p class="crowd"><strong>Real Stocktwits data, ${esc(d.date)}:</strong> trending #${d.rank}, ${fmt(d.watchers)} watchers, ${d.bullish}% of tagged posts bullish, price ${d.change > 0 ? '+' : ''}${d.change}% since the last close.</p>`;
-}
-function statusOf(t){
-  const d = t.check.decided;
-  if(d) return `<span class="status ${d.key}">Decided: ${esc(d.key === 'wait' && d.until ? 'wait until ' + d.until : d.title)}</span>`;
-  if(started(t.check)) return '<span class="status">Check in progress</span>';
-  return '<span class="status muted">Not checked yet</span>';
+function opts(n, sel){ return Array.from({length:n}, (_,k) => k+1).map(v => `<option${v === sel ? ' selected' : ''}>${v}</option>`).join(''); }
+function mapHTML(s){
+  const box = q => s.factors.filter(f => quadrant(f) === q).map(f => `<span class="chip">${esc(meta(f.id).short)}</span>`).join('') || '<span class="muted">none</span>';
+  return `<div class="map" role="img" aria-label="Advantage map">
+    <div class="axis y">Matters to young customers →</div>
+    <div class="quad basics"><h4>${Q_LABEL.basics}</h4>${box('basics')}</div>
+    <div class="quad win"><h4>${Q_LABEL.win}</h4>${box('win')}</div>
+    <div class="quad skip"><h4>${Q_LABEL.skip}</h4>${box('skip')}</div>
+    <div class="quad extra"><h4>${Q_LABEL.extra}</h4>${box('extra')}</div>
+    <div class="axis x"><span>← ${esc(s.competitor || 'Fintech')} ahead</span><span>Bank ahead →</span></div>
+  </div>`;
 }
 
 /* ---------- views ---------- */
 function renderHome(){
-  const tips = state.tips.map(t => `
-    <article class="card tip">
-      <div class="tip-head"><h3>${esc(t.asset)}</h3>${srcChip(t.source)}</div>
-      <blockquote class="${SOCIAL.includes(t.source) ? 'social' : ''}">${esc(t.claim)}</blockquote>
-      <span class="who">${esc(t.who || '')}</span>
-      ${linkLine(t)}
-      ${crowdLine(t)}
-      ${statusOf(t)}
-      ${t.check.decided
-        ? `<button class="btn ghost" data-act="open" data-id="${t.id}">Open the decision card</button>`
-        : `<button class="btn" data-act="check" data-id="${t.id}">${started(t.check) ? 'Continue the check' : 'Check this tip'}</button>`}
-    </article>`).join('');
   return `
   <section class="intro">
-    <h1>Check the tip before the club buys</h1>
-    <p class="lede">Someone posts a stock or coin in the group chat. HypeCheck walks your club through four steps, so the decision rests on evidence, not on hype.</p>
-    <p class="fact">Among US Gen Z investors, 48% learn mainly from social media and 50% have invested out of fear of missing out. <span class="muted">FINRA Foundation and CFA Institute, 2023</span></p>
+    <h1>Win young customers without copying the app</h1>
+    <p class="lede">Young people open their first account in a fintech app. BankEdge helps a traditional bank find what it can offer them that the app cannot copy.</p>
+    <p class="fact">Revolut had 68.3 million retail customers at the end of 2025 and gained 16 million new ones that year; over 63% joined through word of mouth or referrals. <span class="muted">Revolut 2025 results, March 2026</span></p>
+    <p><button class="btn" data-act="goto" data-step="0">Start with ${esc(state.bank)}</button>
+    ${state.idea.title ? ' <button class="btn ghost" data-act="result">See the opportunity card</button>' : ''}</p>
   </section>
-  <h2>Tips waiting in ${esc(state.club.name)}</h2>
-  ${tips || '<p class="muted">No tips yet. Add the next one someone posts in the group chat.</p>'}
-  <details class="card">
-    <summary><strong>Add a tip</strong></summary>
-    <label for="nLink">Link to the post <span class="hint">(TikTok, Instagram, YouTube or any page, optional)</span></label><input type="url" id="nLink" inputmode="url" placeholder="https://www.tiktok.com/@…">
-    <label for="nAsset">Stock, coin or fund</label><input type="text" id="nAsset" placeholder="SolarX">
-    <label for="nSrc">Where did you see it?</label>
-    <select id="nSrc">${Object.entries(TIP_SOURCES).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select>
-    <label for="nClaim">What does the tip say?</label><textarea id="nClaim" placeholder="Copy the post or message"></textarea>
-    <label for="nWho">Who posted it? <span class="hint">(optional, no real names)</span></label><input type="text" id="nWho" placeholder="@account or 'a friend'">
-    <p class="err" id="addErr"></p>
-    <p><button class="btn" data-act="addTip">Add tip</button></p>
-  </details>
   <section class="card how">
-    <h2>The four steps</h2>
-    <p class="muted">Each step is one course model. The app watches for the mistakes that model warns about.</p>
+    <h2>Four steps, four course models</h2>
     <ol>${STEPS.map(s => `<li><strong>${s.title}</strong><span>${s.model}</span></li>`).join('')}</ol>
   </section>
   <details class="card">
-    <summary><strong>Club rules</strong> <span class="muted">(when the club buys)</span></summary>
-    <p class="muted">Agree on the tipping point before you look at a tip, so the hype of the day cannot move it.</p>
-    <label for="ruleEv">Evidence needed to buy</label>
-    <select id="ruleEv">${[40,60,80].map(n => `<option value="${n}"${state.club.rules.evidenceToBuy === n ? ' selected' : ''}>${n} or more out of 100</option>`).join('')}</select>
-    <label for="ruleVotes">Votes needed for buy</label>
-    <select id="ruleVotes">${Object.entries(VOTE_RULES).map(([k,l]) => `<option value="${k}"${state.club.rules.votesToBuy === k ? ' selected' : ''}>${l[0].toUpperCase() + l.slice(1)} of the votes</option>`).join('')}</select>
-    <label class="check"><input type="checkbox" id="ruleAnon" ${state.club.rules.anonymous ? 'checked' : ''}> Anonymous voting: show only the totals, not who voted what</label>
-  </details>
-  <details class="card">
-    <summary><strong>Club members</strong> <span class="muted">(${state.club.members.length})</span></summary>
-    <label for="mList">Names, separated by commas <span class="hint">(first names or nicknames only)</span></label>
-    <input type="text" id="mList" value="${esc(state.club.members.join(', '))}">
-    <p class="err" id="memErr"></p>
-    <p><button class="btn ghost" data-act="saveMembers">Save members</button></p>
+    <summary><strong>Your bank and competitor</strong></summary>
+    <label for="bankName">Bank</label><input type="text" id="bankName" data-g="bank" value="${esc(state.bank)}">
+    <label for="compName">Main fintech competitor</label><input type="text" id="compName" data-g="competitor" value="${esc(state.competitor)}">
   </details>
   <details class="card">
     <summary><strong>Open on another phone</strong></summary>
-    <p class="muted">Scan to open HypeCheck. Each phone keeps its own club data.</p>
+    <p class="muted">Scan to open BankEdge. Each phone keeps its own data.</p>
     <img class="qr" width="180" height="180" alt="QR code linking to this app" src="https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=8&data=${encodeURIComponent(location.origin + location.pathname)}">
-    <p class="muted">${esc(location.origin + location.pathname)}</p>
   </details>
   <p><button class="link" data-act="reset">${resetArmed ? 'Tap again to reset everything' : 'Reset to example data'}</button></p>`;
 }
-
-function renderCheck(){
-  const t = tip(), c = t.check, s = view.step;
-  if(s === 3 && !c.vote.devil){ c.vote.devil = state.club.members[Math.floor(Math.random() * state.club.members.length)] || null; save(); }
-  const stepper = `<ol class="stepper" aria-label="Steps">${STEPS.map((st,i) =>
-    `<li class="${i < s ? 'done' : i === s ? 'now' : ''}"><button data-act="goto" data-step="${i}" ${i === s ? 'aria-current="step"' : ''}>${i+1}. ${st.title}</button></li>`).join('')}</ol>`;
-  const body = [step1, step2, step3, step4][s](t);
+function step0(){
   return `
-  <p><button class="link" data-act="home">‹ All tips</button></p>
-  <div class="tipmini">
-    <div class="tip-head"><h3>${esc(t.asset)}</h3>${srcChip(t.source)}</div>
-    <blockquote class="${SOCIAL.includes(t.source) ? 'social' : ''}">${esc(t.claim)}</blockquote>
-    ${linkLine(t)}
-    ${crowdLine(t)}
-  </div>
-  ${stepper}
-  <div id="meter"></div>
+    <label for="persona">One real person from this group <span class="hint">(no full names)</span></label>
+    <input type="text" id="persona" data-g="persona" value="${esc(state.persona)}" placeholder="Ugnė, 24, first job in Vilnius">
+    <fieldset><legend>Customer group</legend>
+      <div class="segs" role="radiogroup">${Object.entries(SEGMENTS).map(([k,v]) => `<label><input type="radio" name="seg" value="${k}" ${state.segment === k ? 'checked' : ''}><span><b>${v.title}</b>${v.desc}</span></label>`).join('')}</div>
+    </fieldset>
+    <fieldset><legend>Jobs they need done <span class="muted" style="font-size:15px;font-family:var(--body);font-weight:400">(pick up to 3)</span></legend>
+      ${Object.entries(JOBS).map(([k,v]) => `<label class="check"><input type="checkbox" data-job="${k}" ${state.jobs.includes(k) ? 'checked' : ''}> ${v}</label>`).join('')}
+    </fieldset>`;
+}
+function step1(){
+  return `
+    <table class="ftable"><thead><tr><th>What young customers want</th><th>Matters<br>1–5</th><th class="th-bank">Bank<br>1–5</th><th class="th-fin">${esc(state.competitor || 'Fintech')}<br>1–5</th></tr></thead>
+    <tbody>${state.factors.map((f,i) => `<tr>
+      <td><span class="flabel">${esc(meta(f.id).label)}</span><br><span class="q ${quadrant(f)}" id="q-${f.id}">${Q_LABEL[quadrant(f)]}</span></td>
+      <td><select aria-label="${esc(meta(f.id).short)}: how much it matters" data-fi="${i}" data-k="imp">${opts(5, f.imp)}</select></td>
+      <td><select aria-label="${esc(meta(f.id).short)}: bank rating" data-fi="${i}" data-k="bank">${opts(5, f.bank)}</select></td>
+      <td><select aria-label="${esc(meta(f.id).short)}: ${esc(state.competitor)} rating" data-fi="${i}" data-k="fin">${opts(5, f.fin)}</select></td>
+    </tr>`).join('')}</tbody></table>
+    <p class="muted">Example ratings. Change them with what your interview and research show.</p>`;
+}
+function step2(){
+  const sel = v => ['opp','threat','both'].map(o => `<option value="${o}"${v === o ? ' selected' : ''}>${{opp:'Opportunity', threat:'Threat', both:'Both'}[o]}</option>`).join('');
+  return `
+    <fieldset><legend>New entrants: fintech apps</legend>
+      ${Object.entries(ENTRANT_Q).map(([k,v]) => `<label class="check"><input type="checkbox" data-ent="${k}" ${state.entrants[k] ? 'checked' : ''}> ${v}</label>`).join('')}
+      <span class="threat ${entrantThreat(state.entrants)}" id="entLvl">Threat of new entrants: ${entrantThreat(state.entrants)}</span>
+    </fieldset>
+    <fieldset><legend>Substitutes</legend>
+      ${Object.entries(SUBSTITUTES).map(([k,v]) => `<label class="check"><input type="checkbox" data-sub="${k}" ${state.substitutes[k] ? 'checked' : ''}> ${v}</label>`).join('')}
+      <span class="threat ${substituteThreat(state.substitutes)}" id="subLvl">Threat of substitutes: ${substituteThreat(state.substitutes)}</span>
+    </fieldset>
+    <fieldset><legend>PESTEL: technology</legend>
+      ${Object.entries(TECH).map(([k,v]) => `<div class="trend"><div><strong>${v.label}</strong><small>${v.note}</small></div><select aria-label="${v.label}: opportunity or threat for the bank" data-tech="${k}">${sel(state.tech[k])}</select></div>`).join('')}
+    </fieldset>`;
+}
+function step3(){
+  const ops = opportunities(state), i = state.idea;
+  return `
+    ${mapHTML(state)}
+    <h3>Best openings for ${esc(SEGMENTS[state.segment].title.toLowerCase())}</h3>
+    ${ops.length ? `<ol class="ops">${ops.map(o => `<li><strong>${esc(meta(o.id).short)}</strong>: matters ${o.imp}/5, bank leads by ${o.bank - o.fin}</li>`).join('')}</ol>` : '<p class="muted">No "Win here" strengths yet.</p>'}
+    <fieldset><legend>Your idea</legend>
+      <label for="iTitle">Name of the idea</label><input type="text" id="iTitle" data-i="title" value="${esc(i.title)}" placeholder="First Flat Plan">
+      <label for="iFactor">It builds on</label>
+      <select id="iFactor" data-i="factor"><option value="">Choose a strength</option>${state.factors.map(f => `<option value="${f.id}"${i.factor === f.id ? ' selected' : ''}>${esc(meta(f.id).short)} (${Q_LABEL[quadrant(f)]})</option>`).join('')}</select>
+      <label for="iText">What the young customer gets</label><textarea id="iText" data-i="text" placeholder="A savings goal for the first flat, a free meeting with a mortgage adviser, and a share card to compare plans with a friend">${esc(i.text)}</textarea>
+      <p style="font-weight:700;margin-top:14px">Would a young customer tell a friend about it?</p>
+      <div class="seg2" role="radiogroup" aria-label="Would a young customer tell a friend about it?">
+        <label><input type="radio" name="share" value="yes" ${i.shareable === true ? 'checked' : ''}><span>Yes</span></label>
+        <label><input type="radio" name="share" value="no" ${i.shareable === false ? 'checked' : ''}><span>No</span></label>
+      </div>
+    </fieldset>`;
+}
+function renderStep(){
+  const s = view.step;
+  return `
+  <ol class="stepper" aria-label="Steps">${STEPS.map((st,k) => `<li class="${k < s ? 'done' : k === s ? 'now' : ''}"><button data-act="goto" data-step="${k}" ${k === s ? 'aria-current="step"' : ''}>${k+1}. ${st.title}</button></li>`).join('')}</ol>
   <section class="card">
     <h2>${STEPS[s].head}</h2>
     <span class="model">Course model: ${STEPS[s].model}</span>
     <p class="why">${STEPS[s].why}</p>
-    ${body}
+    ${[step0, step1, step2, step3][s]()}
     <div id="live" aria-live="polite"></div>
   </section>
   <div class="nav">
     ${s > 0 ? '<button class="btn ghost" data-act="prev">Back</button>' : ''}
-    ${s < 3 ? `<button class="btn" data-act="next">Next: ${STEPS[s+1].title}</button>` : '<button class="btn" data-act="result">See the decision card</button>'}
+    ${s < 3 ? `<button class="btn" data-act="next">Next: ${STEPS[s+1].title}</button>` : '<button class="btn" data-act="result">See the opportunity card</button>'}
   </div>`;
 }
-function field(id, label, path, val, ph, area){
-  return `<label for="${id}">${label}</label>` + (area
-    ? `<textarea id="${id}" data-f="${path}" placeholder="${esc(ph)}">${esc(val)}</textarea>`
-    : `<input type="text" id="${id}" data-f="${path}" value="${esc(val)}" placeholder="${esc(ph)}">`);
-}
-function step1(t){
-  const c = t.check, h = c.hypothesis;
-  return `
-    ${field('hClaim', `We think ${esc(t.asset)} will…`, 'hypothesis.claim', h.claim, 'rise 20% in the next 6 months')}
-    ${field('hBecause', 'because…', 'hypothesis.because', h.because, 'demand for solar panels in the EU is growing', true)}
-    ${field('hWrong', 'We are wrong if…', 'hypothesis.wrongIf', h.wrongIf, 'sales fall two quarters in a row', true)}
-    <label for="hHor">Time horizon</label>
-    <select id="hHor" data-f="hypothesis.horizon">${['1 month','6 months','1 year','5 years'].map(o => `<option${o === h.horizon ? ' selected' : ''}>${o}</option>`).join('')}</select>
-    <fieldset>
-      <legend>Be honest about the mood</legend>
-      <label class="check"><input type="checkbox" data-f="crowd" ${c.crowd ? 'checked' : ''}> Lots of people are talking about it or buying it right now</label>
-      <label class="check"><input type="checkbox" data-f="urgency" ${c.urgency ? 'checked' : ''}> It feels like we have to buy today</label>
-    </fieldset>`;
-}
-function step2(t){
-  const c = t.check, nf = c.evidence.filter(e => e.dir === 'for').length, na = c.evidence.length - nf;
-  const list = c.evidence.map((e,i) => `
-    <li class="${e.dir}"><span class="dir">${e.dir === 'for' ? 'For' : 'Against'}</span><span>${safeUrl(e.link) ? `<a href="${esc(safeUrl(e.link))}" target="_blank" rel="noopener noreferrer">${esc(e.text)}</a>` : esc(e.text)}</span>
-      <button class="link" data-act="delEv" data-i="${i}" aria-label="Remove this evidence">Remove</button>
-      <span class="meta">${esc(EV_SOURCES[e.src] ? EV_SOURCES[e.src].label : e.src)} · ${KIND_LABEL[EV_SOURCES[e.src] ? EV_SOURCES[e.src].kind : 'weak']}</span></li>`).join('');
-  return `
-    <div class="tally"><span class="f">${nf} for</span><span class="a">${na} against</span></div>
-    ${c.evidence.length ? `<ul class="evlist">${list}</ul>` : '<p class="muted">No evidence yet. Start with one fact for and one against.</p>'}
-    <div class="addbox">
-      <label for="evText">Fact or argument</label><textarea id="evText" placeholder="The company lost money in the last two years"></textarea>
-      <label for="evLink">Link <span class="hint">(optional)</span></label><input type="url" id="evLink" inputmode="url" placeholder="https://…">
-      <label for="evSrc">Where it comes from</label>
-      <select id="evSrc">${Object.entries(EV_SOURCES).map(([k,v]) => `<option value="${k}">${v.label} (${KIND_LABEL[v.kind]})</option>`).join('')}</select>
-      <div class="seg" role="radiogroup" aria-label="Does it support the hypothesis?">
-        <label><input type="radio" name="evDir" value="for" checked><span>Supports it</span></label>
-        <label><input type="radio" name="evDir" value="against"><span>Argues against it</span></label>
-      </div>
-      <p class="err" id="evErr"></p>
-      <button class="btn ghost" data-act="addEv">Add evidence</button>
-    </div>`;
-}
-function step3(t){
-  const r = t.check.risk;
-  const row = (k, name) => `<tr><td>${name}</td>
-    <td><input type="number" inputmode="decimal" aria-label="${name}: price change in percent" data-f="risk.cases.${k}.chg" value="${esc(r.cases[k].chg)}" placeholder="${k === 'best' ? '40' : k === 'base' ? '5' : '-50'}"></td>
-    <td><input type="number" inputmode="numeric" aria-label="${name}: chance in percent" data-f="risk.cases.${k}.p" value="${esc(r.cases[k].p)}" placeholder="${k === 'best' ? '20' : k === 'base' ? '50' : '30'}" ${r.noProb ? 'disabled' : ''}></td></tr>`;
-  return `
-    <div class="grid2">
-      <div><label for="rAmt">Amount the club would invest (€)</label><input type="number" inputmode="numeric" id="rAmt" data-f="risk.amount" value="${esc(r.amount)}" min="0"></div>
-      <div><label for="rMax">Most the club can afford to lose (€)</label><input type="number" inputmode="numeric" id="rMax" data-f="risk.maxLoss" value="${esc(r.maxLoss)}" min="0"></div>
-    </div>
-    <table class="cases"><thead><tr><th>Scenario</th><th>Price change %</th><th>Chance %</th></tr></thead>
-      <tbody>${row('best','Best case')}${row('base','Most likely')}${row('worst','Worst case')}</tbody></table>
-    <label class="check"><input type="checkbox" data-f="risk.noProb" ${r.noProb ? 'checked' : ''}> We cannot estimate the chances</label>
-    <div class="calc" id="calc"></div>`;
-}
-function calcHTML(t){
-  const rc = riskCalc(t.check);
-  const exp = t.check.risk.noProb ? 'Uncertain' : rc.exp === null ? '–' : (rc.exp > 0 ? '+' : '') + rc.exp.toFixed(1) + '%';
-  const expE = rc.exp === null || t.check.risk.noProb ? '–' : (rc.exp >= 0 ? '+€' : '-€') + fmt(Math.abs(rc.amount * rc.exp / 100));
-  return `<div><small>Expected change</small><b>${exp}</b></div>
-          <div><small>Expected result</small><b>${expE}</b></div>
-          <div><small>Worst-case loss</small><b>${rc.worstLoss === null ? '–' : '€' + fmt(rc.worstLoss)}</b></div>`;
-}
-function step4(t){
-  const c = t.check, v = c.vote, m = state.club.members;
-  const allVoted = m.length > 0 && m.every(n => v.votes[n]);
-  const devil = v.devil ? `
-    <div class="devil">
-      <p><strong>${esc(v.devil)} is the devil's advocate.</strong> Their job is to argue against buying, even if they like the idea.
-      <button class="link" data-act="newDevil">Pick someone else</button></p>
-      ${field('vCounter', `${esc(v.devil)}'s argument against`, 'vote.counter', v.counter, 'What could go wrong, and what are we not seeing?', true)}
-    </div>` : '<p class="err">Add club members on the start screen first.</p>';
-  let ballot;
-  if(view.voter){
-    const name = view.voter, prev = v.votes[name] || {choice:'', conf:60};
-    ballot = `<div class="voter">
-      <p><strong>${esc(name)}, it is your vote.</strong> Everyone else looks away.</p>
-      <div class="seg" role="radiogroup" aria-label="Your vote">
-        ${['buy','wait','skip'].map(o => `<label><input type="radio" name="choice" value="${o}" ${prev.choice === o ? 'checked' : ''}><span>${o[0].toUpperCase() + o.slice(1)}</span></label>`).join('')}
-      </div>
-      <label for="conf">How sure are you?</label>
-      <div class="conf"><input type="range" id="conf" min="0" max="100" step="5" value="${prev.conf}"><output id="confOut" for="conf">${prev.conf}%</output></div>
-      <p class="err" id="voteErr"></p>
-      <div class="nav"><button class="link" data-act="cancelVote">Cancel</button><button class="btn" data-act="castVote">Hide my vote and pass the phone</button></div>
-    </div>`;
-  } else {
-    ballot = `<ul class="members">${m.map(n => {
-      const vv = v.votes[n];
-      const st = v.revealed ? (!vv ? 'Did not vote' : state.club.rules.anonymous ? 'Voted' : `${vv.choice[0].toUpperCase() + vv.choice.slice(1)}, ${vv.conf}% sure`) : (vv ? 'Voted, hidden' : 'Tap to vote');
-      return `<li class="${vv ? 'voted' : ''}"><button data-act="openVote" data-m="${esc(n)}" ${v.revealed ? 'disabled' : ''}><span class="name">${esc(n)}${n === v.devil ? ' (devil’s advocate)' : ''}</span><span class="state">${st}</span></button></li>`;
-    }).join('')}</ul>
-    ${v.revealed
-      ? `<p>${(() => { const {counts} = majority(c); return `Buy ${counts.buy}, wait ${counts.wait}, skip ${counts.skip}. Average confidence ${Math.round(avgConf(c) || 0)}%.${state.club.rules.anonymous ? ' Votes are anonymous: nobody sees who voted what.' : ''}`; })()}</p>
-         <button class="btn ghost" data-act="revote">Vote again</button>`
-      : `<button class="btn ghost" data-act="reveal" ${allVoted ? '' : 'disabled'}>Reveal all votes</button>
-         ${allVoted ? '' : `<p class="muted">${m.filter(n => !v.votes[n]).length} still to vote.</p>`}`}`;
-  }
-  const note = `<p class="muted">${state.club.rules.anonymous ? 'Anonymous vote: the reveal shows only the totals.' : 'Named vote: the reveal shows each person\'s vote.'} ${ruleText()}</p>`;
-  return devil + note + ballot;
-}
 function renderResult(){
-  const t = tip(), c = t.check, E = evidenceScore(t), H = hypeScore(t), W = warnings(t), v = verdict(t), rc = riskCalc(c);
-  const {counts} = majority(c), h = c.hypothesis;
-  const nf = c.evidence.filter(e => e.dir === 'for').length;
+  const v = verdict(state), W = warnings(state), i = state.idea, f = state.factors.find(x => x.id === i.factor);
+  const seg = SEGMENTS[state.segment];
   return `
-  <p><button class="link" data-act="home">‹ All tips</button></p>
+  <p><button class="link" data-act="goto" data-step="3">‹ Back to the idea</button></p>
   <section class="card">
-    <h1>Decision card: ${esc(t.asset)}</h1>
-    <div class="verdict ${v.key}"><h2>${esc(v.title)}</h2><p>${esc(v.why)}</p><p class="muted">${esc(ruleText())}</p></div>
-    ${tug(H, E, true)}
-    <h3>What the course models flag</h3>
-    ${W.length ? W.map(warnHTML).join('') : '<p class="ok">No warnings. The check covered both sides, the worst case and a private vote.</p>'}
-    <h3>The check in short</h3>
+    <h1>Opportunity card</h1>
+    <div class="verdict ${v.key}"><h2>${esc(v.title)}</h2><p>${esc(v.why)}</p></div>
+    ${i.title ? `<p class="pitch">For ${esc(seg.title.toLowerCase())}, ${esc(state.bank)} offers “${esc(i.title)}”, built on ${esc(f ? meta(f.id).short.toLowerCase() : 'a strength still to choose')}, something ${esc(state.competitor || 'a fintech app')} cannot easily copy.</p>` : ''}
     <dl class="sum">
-      <dt>Hypothesis</dt><dd>${h.claim ? `${esc(t.asset)} will ${esc(h.claim)}${h.because ? ', because ' + esc(h.because) : ''} (${esc(h.horizon)})` : '<span class="muted">Not written</span>'}</dd>
-      <dt>Wrong if</dt><dd>${h.wrongIf ? esc(h.wrongIf) : '<span class="muted">Not written</span>'}</dd>
-      <dt>Evidence</dt><dd>${nf} for, ${c.evidence.length - nf} against</dd>
-      <dt>Risk</dt><dd>${c.risk.noProb ? 'Uncertain: chances unknown' : rc.exp === null ? '<span class="muted">Not finished</span>' : `Expected change ${(rc.exp > 0 ? '+' : '') + rc.exp.toFixed(1)}%`}${rc.worstLoss !== null ? `, worst case -€${fmt(rc.worstLoss)} of €${fmt(rc.amount)}` : ''}</dd>
-      <dt>Vote</dt><dd>${c.vote.revealed ? `Buy ${counts.buy}, wait ${counts.wait}, skip ${counts.skip}` : '<span class="muted">Not revealed yet</span>'}</dd>
+      <dt>Customer</dt><dd>${esc(state.persona || seg.title)}</dd>
+      <dt>Jobs</dt><dd>${state.jobs.map(j => esc(JOBS[j])).join(', ') || '<span class="muted">none chosen</span>'}</dd>
+      <dt>Idea</dt><dd>${i.text ? esc(i.text) : '<span class="muted">Not described</span>'}</dd>
+      <dt>Five Forces</dt><dd>New entrants: ${entrantThreat(state.entrants)}. Substitutes: ${substituteThreat(state.substitutes)}.</dd>
+      <dt>Technology</dt><dd>${Object.entries(state.tech).filter(([,v]) => v !== 'threat').map(([k]) => TECH[k].label).join(', ') || 'none'} can help the bank.</dd>
     </dl>
-    <div class="nav">
-      <button class="btn ghost" data-act="edit">Edit the check</button>
-      ${v.key === 'open' ? '<button class="btn" data-act="toVote">Go to the vote</button>' : '<button class="btn" data-act="saveDecision">Save decision</button>'}
-    </div>
+    ${mapHTML(state)}
+    <h3>What the course models flag</h3>
+    ${W.length ? W.map(warnHTML).join('') : '<p class="ok">No warnings.</p>'}
+    <div class="nav"><button class="btn ghost" data-act="goto" data-step="0">Edit from the start</button><button class="btn" data-act="home">Done</button></div>
   </section>`;
 }
 
 /* ---------- render ---------- */
 function render(top){
-  const app = $('#app');
-  if(view.name !== 'home' && !tip()) view = {name:'home', tipId:null, step:0, voter:null};
-  app.innerHTML = view.name === 'home' ? renderHome() : view.name === 'check' ? renderCheck() : renderResult();
+  $('#app').innerHTML = view.name === 'home' ? renderHome() : view.name === 'step' ? renderStep() : renderResult();
   live();
   if(top) window.scrollTo(0, 0);
 }
 function live(){
-  if(view.name !== 'check') return;
-  const t = tip();
-  const m = $('#meter'); if(m) m.innerHTML = tug(hypeScore(t), evidenceScore(t));
+  if(view.name !== 'step') return;
   const l = $('#live');
   if(l){
-    const W = warnings(t).filter(w => w.step === view.step);
-    l.innerHTML = W.length ? W.map(warnHTML).join('')
-      : view.step === 3 && !t.check.vote.revealed ? '<p class="muted">Warnings for this step appear after the reveal.</p>'
-      : '<p class="ok">No warnings for this step.</p>';
+    const W = warnings(state).filter(w => w.step === view.step);
+    l.innerHTML = W.length ? W.map(warnHTML).join('') : '<p class="ok">No warnings for this step.</p>';
   }
-  const k = $('#calc'); if(k) k.innerHTML = calcHTML(t);
+  state.factors.forEach(f => { const q = $('#q-' + f.id); if(q){ q.className = 'q ' + quadrant(f); q.textContent = Q_LABEL[quadrant(f)]; } });
+  const e = $('#entLvl'); if(e){ const t = entrantThreat(state.entrants); e.className = 'threat ' + t; e.textContent = 'Threat of new entrants: ' + t; }
+  const u = $('#subLvl'); if(u){ const t = substituteThreat(state.substitutes); u.className = 'threat ' + t; u.textContent = 'Threat of substitutes: ' + t; }
 }
 
 /* ---------- actions ---------- */
 const acts = {
-  home(){ view = {name:'home', tipId:null, step:0, voter:null}; render(true); },
-  check(b){ view = {name:'check', tipId:b.dataset.id, step:0, voter:null}; render(true); },
-  open(b){ view = {name:'result', tipId:b.dataset.id, step:0, voter:null}; render(true); },
-  goto(b){ view.step = Number(b.dataset.step); view.voter = null; render(true); },
-  next(){ view.step = Math.min(3, view.step + 1); view.voter = null; render(true); },
-  prev(){ view.step = Math.max(0, view.step - 1); view.voter = null; render(true); },
-  result(){ view.name = 'result'; render(true); },
-  edit(){ view.name = 'check'; view.step = 0; render(true); },
-  toVote(){ view.name = 'check'; view.step = 3; render(true); },
-  addTip(){
-    const asset = $('#nAsset').value.trim(), claim = $('#nClaim').value.trim();
-    const rawLink = $('#nLink').value.trim(), link = safeUrl(rawLink);
-    if(rawLink && !link){ $('#addErr').textContent = 'That link does not look right. Paste the full address, starting with https://'; return; }
-    if(!asset || !claim){ $('#addErr').textContent = 'Add the name and what the tip says.'; return; }
-    state.tips.unshift({id:'t' + Date.now(), asset, source:sourceFromUrl(link) || $('#nSrc').value, who:$('#nWho').value.trim(), claim, link, check:newCheck()});
-    save(); render(); toast('Tip added');
-  },
-  saveMembers(){
-    const m = $('#mList').value.split(',').map(s => s.trim()).filter(Boolean);
-    if(m.length < 2){ $('#memErr').textContent = 'Add at least two members.'; return; }
-    state.club.members = [...new Set(m)]; save(); render(); toast('Members saved');
-  },
+  home(){ view = {name:'home', step:0}; render(true); },
+  goto(b){ view = {name:'step', step:Number(b.dataset.step)}; render(true); },
+  next(){ view.step = Math.min(3, view.step + 1); render(true); },
+  prev(){ view.step = Math.max(0, view.step - 1); render(true); },
+  result(){ view = {name:'result', step:3}; render(true); },
   reset(){
     if(!resetArmed){ resetArmed = true; render(); setTimeout(() => { resetArmed = false; if(view.name === 'home') render(); }, 4000); return; }
     resetArmed = false; state = example(); save(); render(true); toast('Example data restored');
-  },
-  addEv(){
-    const text = $('#evText').value.trim();
-    if(!text){ $('#evErr').textContent = 'Write the fact or argument first.'; return; }
-    const dir = (document.querySelector('input[name=evDir]:checked') || {}).value || 'for';
-    const rawLink = $('#evLink').value.trim(), link = safeUrl(rawLink);
-    if(rawLink && !link){ $('#evErr').textContent = 'That link does not look right. Paste the full address, starting with https://'; return; }
-    tip().check.evidence.push({text, src:$('#evSrc').value, dir, link}); save(); render(); toast('Evidence added');
-  },
-  delEv(b){ tip().check.evidence.splice(Number(b.dataset.i), 1); save(); render(); },
-  newDevil(){
-    const c = tip().check, m = state.club.members.filter(n => n !== c.vote.devil);
-    if(m.length) c.vote.devil = m[Math.floor(Math.random() * m.length)];
-    save(); render();
-  },
-  openVote(b){ view.voter = b.dataset.m; render(); },
-  cancelVote(){ view.voter = null; render(); },
-  castVote(){
-    const ch = document.querySelector('input[name=choice]:checked');
-    if(!ch){ $('#voteErr').textContent = 'Pick buy, wait or skip.'; return; }
-    tip().check.vote.votes[view.voter] = {choice:ch.value, conf:Number($('#conf').value)};
-    view.voter = null; save(); render(); toast('Vote hidden. Pass the phone.');
-  },
-  reveal(){ tip().check.vote.revealed = true; save(); render(); },
-  revote(){ const v = tip().check.vote; v.votes = {}; v.revealed = false; tip().check.decided = null; save(); render(); },
-  saveDecision(){
-    const t = tip(), v = verdict(t);
-    t.check.decided = {key:v.key, title:v.title, until: v.key === 'wait' ? recheck() : null};
-    save(); view = {name:'home', tipId:null, step:0, voter:null}; render(true); toast('Decision saved');
   }
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if(!b || !acts[b.dataset.act]) return;
-  e.preventDefault();
-  acts[b.dataset.act](b);
+  e.preventDefault(); acts[b.dataset.act](b);
 });
 document.addEventListener('input', e => {
-  const el = e.target;
-  if(el.id === 'ruleEv' || el.id === 'ruleVotes' || el.id === 'ruleAnon'){
-    const r = state.club.rules;
-    if(el.id === 'ruleEv') r.evidenceToBuy = Number(el.value);
-    if(el.id === 'ruleVotes') r.votesToBuy = el.value;
-    if(el.id === 'ruleAnon') r.anonymous = el.checked;
-    save(); toast('Club rules saved'); return;
-  }
-  if(el.id === 'nLink'){ const src = sourceFromUrl(el.value); if(src) $('#nSrc').value = src; return; }
-  if(el.id === 'conf'){ $('#confOut').textContent = el.value + '%'; return; }
-  const f = el.dataset && el.dataset.f;
-  if(!f || view.name !== 'check') return;
-  const t = tip();
-  const val = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? '' : Number(el.value)) : el.value;
-  setPath(t.check, f, val);
-  if(t.check.decided) t.check.decided = null;
-  save();
-  if(f === 'risk.noProb') render(); else live();
+  const el = e.target, d = el.dataset || {};
+  if(d.g){ state[d.g] = el.value; }
+  else if(el.name === 'seg'){ setSegment(state, el.value); save(); render(); toast('Importance updated for this group'); return; }
+  else if(d.job){ state.jobs = state.jobs.filter(j => j !== d.job).concat(el.checked ? [d.job] : []); }
+  else if(d.fi !== undefined){ state.factors[Number(d.fi)][d.k] = Number(el.value); }
+  else if(d.ent){ state.entrants[d.ent] = el.checked; }
+  else if(d.sub){ state.substitutes[d.sub] = el.checked; }
+  else if(d.tech){ state.tech[d.tech] = el.value; }
+  else if(d.i){ state.idea[d.i] = el.value; }
+  else if(el.name === 'share'){ state.idea.shareable = el.value === 'yes'; }
+  else return;
+  save(); live();
 });
 
 render();
