@@ -3,80 +3,171 @@
   "profile": {
     "brand_name": "CashDash",
     "purpose": "Help a traditional bank win young customers without copying the fintech app (MNG304 hackathon, challenge F1), plus a customer-side savings game.",
-    "master_reference": "https://lusion.co (named by the user; extraction 7351b859-68f5-4550-ae74-4726e0c449be)",
+    "master_reference": "https://www.wix.com/studio/design/inspiration/blendmode (Digital Fatigue by Wix Studio; named by the user; extraction de1827ea-fc67-4ac5-96b7-58e5f44698d3; values measured from the live page computed styles on 9 Dec 2026)",
     "evidence": {
-      "query": "playful immersive 3D studio site like lusion.co for a gamified banking app for young people (deep, top_k 6)",
-      "rank_1": "https://skymavis.com (extraction 1001e1f3-8a45-414c-956b-4dc3a597ea3d): dark gradient for the game panel only",
-      "rank_2": "https://scor.io (search card only): confirms dark panels for game moments; nothing adopted",
-      "shelf": ["https://mammoth.tech", "https://bleap.finance", "https://playlist.studio", "https://dimedome.com"],
-      "discovery": "none returned"
-    }
+      "query": "retro pixel type halftone dots Y2K computer windows playful site (deep, top_k 6)",
+      "rank_1": "https://xr.noomoagency.com (pixel-bitmap headline framing; nothing adopted)",
+      "rank_2": "https://retro.wannathis.one (pixel display + all-caps mono; confirms the pairing)",
+      "shelf": [
+        "https://bande.digital",
+        "https://1minus1.com",
+        "https://doronsupply.com",
+        "https://jellyjellyjelly.com"
+      ],
+      "discovery": "https://kidzfrmnowhere.com (nothing adopted)"
+    },
+    "previous_master": "https://lusion.co (replaced at the user's request)"
   },
   "layout": {
-    "base_padding_x": { "value": "max(5vw, 40px)", "mobile": "25px; 15px under 400px", "source": "lusion :root --base-padding-x" },
-    "base_padding_y": { "value": "clamp(30px, 4vw, 50px)", "source": "lusion :root --base-padding-y" },
-    "content_column": { "value": "starts at grid column 4 of 12 (left 25%), width 6 columns, max 760px", "source": "lusion #home-hero-title grid-column:4 / span 5" },
-    "global_border_radius": { "value": "20px; 15px at <=812px; 10px mobile", "source": "lusion :root --global-border-radius" }
+    "base_padding_x": {
+      "value": "max(5vw, 40px)",
+      "mobile": "25px; 15px under 400px",
+      "source": "lusion :root --base-padding-x"
+    },
+    "base_padding_y": {
+      "value": "clamp(30px, 4vw, 50px)",
+      "source": "lusion :root --base-padding-y"
+    },
+    "content_column": {
+      "value": "starts at grid column 4 of 12 (left 25%), width 6 columns, max 760px",
+      "source": "lusion #home-hero-title grid-column:4 / span 5"
+    },
+    "global_border_radius": {
+      "value": "0",
+      "source": "blendmode square windows"
+    }
   },
   "colors": {
-    "page_background": { "hex": "#F0F1FA", "role": "page ground", "source": "lusion --color-off-white" },
-    "surface": { "hex": "#FFFFFF", "role": "cards and white pills", "source": "lusion --color-white" },
-    "ink": { "hex": "#000000", "role": "all text, crosses, dots", "source": "lusion --color-black" },
-    "line": { "hex": "#E4E6EF", "role": "secondary pill, dividers, inputs border", "source": "lusion --color-dark-white" },
-    "muted": { "hex": "#2B2E3A", "role": "secondary text and dark pill button", "source": "lusion --color-grey-blue" },
-    "interactive": { "hex": "#1A2FFB", "role": "hover fills, arrows, progress fills, focus ring; interactive only", "source": "lusion --color-blue" },
-    "interactive_hover": { "hex": "#0016EC", "role": "dark pill hover", "source": "lusion --header-color" },
-    "highlight": { "hex": "#C1FF00", "role": "'Win here' quadrant, unlocked rewards, strong verdict", "source": "lusion --color-green (playground event cards)" },
-    "fintech": { "hex": "#8832F7", "role": "the fintech competitor's column and 'Match the basics' label", "source": "lusion --color-purple" },
-    "alert": { "hex": "#FF4C41", "role": "stop warnings, rethink verdict, cuts", "source": "lusion --color-red" },
-    "game_panel_gradient": { "css": "linear-gradient(#100F21, #001562 95.83%)", "role": "dark game moment (stage)", "source": "skymavis Partners Section Glow" },
-    "derived_tints": "none: all surfaces use the extracted values directly"
+    "page_background": {
+      "hex": "#F7F6EF",
+      "role": "cream ground under a 6px halftone dot pattern (#00000029 dots)",
+      "source": "blendmode bg rgb(247,246,239) + halftone hero"
+    },
+    "window_surface": {
+      "hex": "#F8F7F5",
+      "role": "window cards and title bars",
+      "source": "blendmode tactic card rgb(248,247,245)"
+    },
+    "ink": {
+      "hex": "#000000",
+      "role": "all text, 1px window borders, square markers",
+      "source": "blendmode text rgb(0,0,0)"
+    },
+    "pink": {
+      "hex": "#FF4BBA",
+      "role": "display headline fill (with black stroke), primary hover, progress fill, Risky/Not realistic zone",
+      "source": "blendmode rgb(255,75,186) Digital Fatigue title"
+    },
+    "light_pink": {
+      "hex": "#FF83E8",
+      "role": "hover tint, stop warnings, basics quadrant",
+      "source": "blendmode rgb(255,131,232)"
+    },
+    "dark_pink": {
+      "hex": "#ED45A0",
+      "role": "alerts and cuts",
+      "source": "blendmode rgb(237,69,160)"
+    },
+    "green": {
+      "hex": "#1A7742",
+      "role": "section titles in the pixel face",
+      "source": "blendmode rgb(26,119,66) tactic titles"
+    },
+    "mint": {
+      "hex": "#48E1B9",
+      "role": "positive states: Realistic zone, Win here, unlocked, model tag; giant numbers on black",
+      "source": "blendmode rgb(72,225,185)"
+    },
+    "dark_stage": {
+      "css": "radial pink + radial green blurs on #000000",
+      "role": "evidence window and game card",
+      "source": "blendmode blurred magenta/green dark chapters"
+    }
   },
   "typography": {
-    "display": { "family": "Inter Tight (free substitute for Aeonik, same neo-grotesk lineage)", "weight": 400, "line_height": "1.1 hero / 1 display", "letter_spacing": "-0.02em", "source": "lusion Aeonik 400, #home-featured-title-wrapper letter-spacing:-.02em" },
-    "hero_title": { "size": "clamp(1.75rem, 2.5vw, 3rem)", "source": "lusion #home-hero-title font-size:2.5vw; line-height:1.1" },
-    "display_giant": { "size": "clamp(4rem, 10vw, 11rem)", "line_height": 1, "source": "lusion Display Giant 10vw" },
-    "body": { "size": "clamp(1rem, 1.1vw, 1.125rem)", "line_height": 1.4, "source": "lusion Body Standard clamp(1rem,1.5vw,3rem) lh 1.4, scaled down for forms" },
-    "button": { "size": "0.875em", "weight": 500, "transform": "uppercase", "source": "lusion #header-right-talk-btn" },
-    "mono_label": { "family": "IBM Plex Mono", "size": "0.75em", "transform": "uppercase", "source": "lusion IBMPlexMono labels, 'SCROLL TO EXPLORE'" }
+    "display": {
+      "family": "Pixelify Sans, italic synthesized (free substitute; the source uses a custom pixelated italic serif webfont)",
+      "weights": "600-700",
+      "source": "blendmode pixel display (Digital Fatigue, The Twenty Rule)"
+    },
+    "body": {
+      "family": "Space Mono",
+      "case": "uppercase for labels, captions, buttons; sentence case kept for form text and long paragraphs (override: readability of a working app)",
+      "line_height": "1.8 body, 2 for uppercase captions",
+      "source": "blendmode mono uppercase body with wide leading"
+    }
   },
   "actions": {
-    "pill_dark": { "background": "#2B2E3A", "text": "#FFFFFF", "hover": "#0016EC", "radius": "6.25em", "height": "3.2em", "padding": "0 1.125em 0 1.625em", "transition": "color .4s, background-color .4s", "source": "lusion #header-right-talk-btn" },
-    "pill_light": { "background": "#E4E6EF", "text": "#000000", "hover": "#FFFFFF", "source": "lusion Menu button" },
-    "cta_dot": {
-      "anatomy": "white pill, black 0.5em dot left of uppercase text, blue arrow hidden at right; on hover the dot moves 3em and scales 20x to flood the pill blue, text turns white, arrow slides in",
-      "snippet": "#home-reel-cta{display:flex;position:relative;overflow:hidden;padding:1em 1.5em 1em 1.625em;align-items:center;gap:1em;border-radius:5.3125em;background:#fff;text-transform:uppercase;height:3.375em;font-weight:500;box-shadow:0 6px 10px #0000000a,0 2px 4px #0000000a} #home-reel-cta-dot{width:.5em;height:.5em;background:var(--color-black);border-radius:100px;transition:background cubic-bezier(.35,0,0,1) .5s,transform cubic-bezier(.35,0,0,1) .4s} :hover dot{transform:translate3d(3em,0,0) scale(20);background:var(--color-blue)} #home-reel-cta-arrow{position:absolute;right:1em;color:var(--color-blue);transform:translate3d(3em,0,0);transition:transform cubic-bezier(.4,0,0,1) .4s}",
-      "source": "lusion #home-reel-cta"
+    "button": {
+      "background": "#000000",
+      "text": "#F7F6EF",
+      "hover": "#FF4BBA with black text",
+      "radius": "0",
+      "border": "1px solid #000000",
+      "font": "Space Mono uppercase",
+      "source": "blendmode window controls ('AM I A ROBOT? YES' dialog)"
+    },
+    "ghost": {
+      "background": "#F8F7F5",
+      "hover": "#48E1B9"
     }
   },
   "surfaces": {
-    "card": { "background": "#FFFFFF", "radius": "20px", "border": "none", "source": "lusion rounded containers on off-white" },
-    "media_panel": { "background": "#000000 / game gradient", "radius": "20px", "source": "lusion #home-hero-visual-container (dark rounded 3D panel)" },
-    "cta_shadow": { "css": "0 6px 10px #0000000A, 0 2px 4px #0000000A", "source": "lusion #home-reel-cta" }
+    "window_card": {
+      "anatomy": "1px black border, 34px title bar with a black square glyph and a 1px divider, cream body",
+      "snippet": ".card{border:1px solid #000;background:#F8F7F5;padding-top:50px} .card::before{content:'\\25A0';height:34px;border-bottom:1px solid #000}",
+      "source": "blendmode tactic card (TACTIC NUMBER I header row)"
+    }
   },
   "ornaments": {
-    "cross_row": {
-      "snippet": ".cross{position:absolute;width:var(--cross-size);height:var(--cross-size)} .cross:before,.cross:after{position:absolute;content:'';width:var(--cross-size);height:calc(.125*var(--cross-size));left:0;top:calc(.5*var(--cross-size));background:#000} .cross:after{transform:rotate(90deg)} crosses at 0, 33.333%, 66.666%, 100%",
-      "cross_size": "clamp(.875rem, 1vw, 2rem)",
-      "label": "mono uppercase centered between crosses",
-      "source": "lusion .home-hero-scroll-container-cross"
+    "glyph": {
+      "char": "■",
+      "role": "header marker, list bullets, row markers",
+      "source": "blendmode '■ AN EXPLORATION OF' and card headers"
     },
-    "glyph_dot": { "char": "• (rendered as CSS dot)", "role": "inside pills", "source": "lusion 'LET'S TALK •' and 'MENU ••'" }
+    "numbering": {
+      "style": "upper-roman",
+      "source": "blendmode chapters I-IV and dilemma list I-IV"
+    }
   },
   "navigation": {
     "layout": "wordmark left (uppercase), cluster right: dark pill + light pill with dots",
     "source": "lusion #header-container justify-content:space-between; #header-right"
   },
   "interactions": {
-    "easing": { "out": "cubic-bezier(.35,0,0,1)", "menu": "cubic-bezier(.4,0,.1,1)", "source": "lusion transitions" },
+    "easing": {
+      "out": "cubic-bezier(.35,0,0,1)",
+      "menu": "cubic-bezier(.4,0,.1,1)",
+      "source": "lusion transitions"
+    },
     "entrance_choreography": "none: the app re-renders on every step, so no entrance timeline (run's own decision); progress fills animate width .6s cubic-bezier(.35,0,0,1)",
     "reduced_motion": "all transitions off"
   },
   "sections": [
-    { "name": "header", "skeleton": "header.top > button.brand + div.top-right > span.pill.light + button.pill.dark", "composition": "space-between, single row (lusion header)" },
-    { "name": "home hero", "skeleton": "section.intro > h1 + p.lede + p.actions; div.panel.stage > p.giant + p.caption; div.crossrow > span.cross*4 + span.mono", "composition": "title flush-left in the content column starting at col 4; full-width dark panel below; cross row last (lusion home hero)" },
-    { "name": "steps", "skeleton": "ol.stepper + section.card > h2 + span.model + p.why + controls + div#live + div.nav", "composition": "left-aligned in content column" },
-    { "name": "game", "skeleton": "section.card.game (dark stage) > div.lvl + h2 + div.path + p.big + logrow", "composition": "left-aligned, dark moment (lusion paced dark sections; skymavis gradient)" },
-    { "name": "footer", "skeleton": "footer > div.crossrow + p", "composition": "cross row closes the page like lusion's end section" }
+    {
+      "name": "header",
+      "skeleton": "header.top > button.brand + div.top-right > span.pill.light + button.pill.dark",
+      "composition": "space-between, single row (lusion header)"
+    },
+    {
+      "name": "home hero",
+      "skeleton": "section.intro > h1 + p.lede + p.actions; div.panel.stage > p.giant + p.caption; div.crossrow > span.cross*4 + span.mono",
+      "composition": "title flush-left in the content column starting at col 4; full-width dark panel below; cross row last (lusion home hero)"
+    },
+    {
+      "name": "steps",
+      "skeleton": "ol.stepper + section.card > h2 + span.model + p.why + controls + div#live + div.nav",
+      "composition": "left-aligned in content column"
+    },
+    {
+      "name": "game",
+      "skeleton": "section.card.game (dark stage) > div.lvl + h2 + div.path + p.big + logrow",
+      "composition": "left-aligned, dark moment (lusion paced dark sections; skymavis gradient)"
+    },
+    {
+      "name": "footer",
+      "skeleton": "footer > div.crossrow + p",
+      "composition": "cross row closes the page like lusion's end section"
+    }
   ]
 }
