@@ -254,10 +254,55 @@ footer{padding:var(--py) 0 calc(var(--py) * 1.5);font-size:.8em;text-transform:u
 footer p{max-width:46em}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border:1px solid var(--bg);height:3em;display:flex;align-items:center;padding:0 1.2em;font-family:var(--mono);font-size:.8em;text-transform:uppercase;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
+
+/* From Uiverse.io by Smit-Prajapati - https://uiverse.io/Smit-Prajapati/spicy-rat-83
+   MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati)
+   Adapted: classes prefixed ud-, logo SVGs replaced by the CashDash wordmark, plays on load as well as on hover. */
+.ud-intro{position:relative;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px}
+.ud-intro[hidden]{display:none}
+.ud-card{width:300px;height:200px;background:#243137;position:relative;display:grid;place-content:center;border-radius:10px;overflow:hidden;transition:all .5s ease-in-out;cursor:pointer;border:0;padding:0;font:inherit}
+@media (min-width:700px){.ud-card{width:420px;height:280px}}
+.ud-border{position:absolute;inset:0;border:2px solid #bd9f67;opacity:0;transform:rotate(10deg);transition:all .5s ease-in-out}
+.ud-bottom-text{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);font-size:8px;text-transform:uppercase;padding:0 5px 0 8px;color:#bd9f67;background:#243137;opacity:0;letter-spacing:7px;white-space:nowrap;transition:all .5s ease-in-out}
+.ud-content{transition:all .5s ease-in-out}
+.ud-logo{height:44px;position:relative;width:1.05em;overflow:hidden;transition:all 1s ease-in-out;font-family:var(--display);font-style:italic;font-weight:700;font-size:40px;line-height:44px;color:#bd9f67;white-space:nowrap}
+.ud-logo .ud-word{position:absolute;left:0;top:0}
+.ud-logo .ud-trail{position:absolute;right:0;height:100%;width:100%;opacity:0}
+.ud-logo-bottom-text{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin-top:40px;color:#bd9f67;padding-left:8px;font-family:var(--mono);font-size:11px;opacity:0;white-space:nowrap;transition:all .5s ease-in-out .5s}
+.ud-card:hover,.ud-card.is-on{border-radius:0;transform:scale(1.1)}
+.ud-card:hover .ud-logo,.ud-card.is-on .ud-logo{width:var(--ud-full,6.2em);animation:ud-opacity 1s ease-in-out}
+.ud-card:hover .ud-border,.ud-card.is-on .ud-border{inset:15px;opacity:1;transform:rotate(0)}
+.ud-card:hover .ud-bottom-text,.ud-card.is-on .ud-bottom-text{letter-spacing:3px;opacity:1;transform:translateX(-50%)}
+.ud-card:hover .ud-logo-bottom-text,.ud-card.is-on .ud-logo-bottom-text{opacity:1;letter-spacing:9.5px}
+.ud-card:hover .ud-trail,.ud-card.is-on .ud-trail{animation:ud-trail 1s ease-in-out}
+@keyframes ud-opacity{0%{border-right:1px solid transparent}10%{border-right:1px solid #bd9f67}80%{border-right:1px solid #bd9f67}100%{border-right:1px solid transparent}}
+@keyframes ud-trail{0%{background:linear-gradient(90deg,rgba(189,159,103,0) 90%,rgb(189,159,103) 100%);opacity:0}30%{background:linear-gradient(90deg,rgba(189,159,103,0) 70%,rgb(189,159,103) 100%);opacity:1}70%{background:linear-gradient(90deg,rgba(189,159,103,0) 70%,rgb(189,159,103) 100%);opacity:1}95%{background:linear-gradient(90deg,rgba(189,159,103,0) 90%,rgb(189,159,103) 100%);opacity:0}}
+.ud-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-family:var(--mono);font-size:.75em;text-transform:uppercase;letter-spacing:.2em;opacity:0;transition:opacity .6s ease 2.2s;background:none;border:0;cursor:pointer;color:var(--ink)}
+.ud-intro.played .ud-hint{opacity:1}
+.ud-hint::after{content:"";display:block;width:10px;height:10px;margin:8px auto 0;background:var(--ink);animation:ud-bob 1.4s ease-in-out infinite}
+@keyframes ud-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+/* page reveal on scroll */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.ud-card,.ud-card *{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<section class="ud-intro" id="udIntro" aria-label="CashDash by MODOM">
+  <!-- From Uiverse.io by Smit-Prajapati - https://uiverse.io/Smit-Prajapati/spicy-rat-83
+       MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati) -->
+  <button class="ud-card" id="udCard" aria-label="CashDash by MODOM. Go to the page">
+    <span class="ud-border"></span>
+    <span class="ud-content">
+      <span class="ud-logo"><span class="ud-word" id="udWord">CashDash</span><span class="ud-trail"></span></span>
+      <span class="ud-logo-bottom-text">BY MODOM</span>
+    </span>
+    <span class="ud-bottom-text">saving, together</span>
+  </button>
+  <button class="ud-hint" id="udHint">Scroll down</button>
+</section>
 <div class="wrap">
   <header class="top">
     <button class="brand" data-act="home" aria-label="CashDash, back to the start"><span class="mark" aria-hidden="true"><i></i><i></i></span>CashDash</button>
@@ -892,6 +937,7 @@ function renderPlanArea(){
 function render(top){
   $('#app').innerHTML = view.name === 'home' ? renderHome() : view.name === 'step' ? renderStep() : view.name === 'plan' ? renderPlanArea() : renderResult();
   live();
+  if(typeof revealify === 'function') revealify();
   if(top) window.scrollTo(0, 0);
 }
 function live(){
@@ -991,6 +1037,24 @@ document.addEventListener('input', e => {
   else return;
   save(); live();
 });
+
+
+/* intro card + scroll reveal */
+(function(){
+  const intro = document.getElementById('udIntro'), card = document.getElementById('udCard'), word = document.getElementById('udWord');
+  if(!intro || !card) return;
+  const fit = () => { card.style.setProperty('--ud-full', (word.scrollWidth + 6) + 'px'); };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { fit(); setTimeout(() => { card.classList.add('is-on'); intro.classList.add('played'); }, 450); });
+  const go = () => { const t = document.querySelector('.wrap'); if(t) t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); };
+  card.addEventListener('click', go); document.getElementById('udHint').addEventListener('click', go);
+})();
+const revealIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); revealIO.unobserve(e.target); } }), {threshold:.12}) : null;
+function revealify(){
+  const intro = document.getElementById('udIntro');
+  if(intro) intro.hidden = view.name !== 'home';
+  if(view.name !== 'home' || !revealIO) return;
+  document.querySelectorAll('.top, #app > *').forEach(el => { if(!el.classList.contains('rv')){ el.classList.add('rv'); revealIO.observe(el); } });
+}
 
 render();
 </script>

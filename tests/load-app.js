@@ -9,7 +9,7 @@ function loadApp() {
   const el = () => ({ innerHTML: '', textContent: '', value: '', classList: { add() {}, remove() {} } });
   const ctx = {
     localStorage: { getItem: () => null, setItem() {} },
-    document: { addEventListener() {}, querySelector: el, querySelectorAll: () => [] },
+    document: { addEventListener() {}, querySelector: el, querySelectorAll: () => [], getElementById: () => null },
     location: { origin: 'https://example.test', pathname: '/' },
     window: { scrollTo() {} },
     setTimeout, clearTimeout, URL, Date, Math, JSON, Number, String, Object, Set, isNaN
