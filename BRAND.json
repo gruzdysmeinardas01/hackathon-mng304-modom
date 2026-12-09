@@ -62,15 +62,12 @@
   },
   "typography": {
     "display": {
-      "family": "Pixelify Sans, italic synthesized (free substitute; the source uses a custom pixelated italic serif webfont)",
-      "weights": "600-700",
-      "source": "blendmode pixel display (Digital Fatigue, The Twenty Rule)"
+      "family": "Fraunces 500-700, upright (replaces the pixel display face at the user's request: more formal and easier to read)",
+      "role": "headlines, section titles, big numbers"
     },
     "body": {
       "family": "Space Mono",
-      "case": "uppercase for labels, captions, buttons; sentence case kept for form text and long paragraphs (override: readability of a working app)",
-      "line_height": "1.8 body, 2 for uppercase captions",
-      "source": "blendmode mono uppercase body with wide leading"
+      "case": "uppercase for labels, captions, buttons; sentence case for form text and long paragraphs"
     }
   },
   "actions": {
