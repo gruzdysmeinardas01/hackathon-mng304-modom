@@ -242,6 +242,29 @@ table.cats{width:100%;border-collapse:collapse;margin-top:8px}
 .perks li.on{color:var(--ink)}.perks li.on::before{background:var(--green);box-shadow:0 0 0 2px var(--ink)}
 .badge.tier-Bronze,.badge.tier-Silver,.badge.tier-Gold,.badge.tier-Platinum{background:var(--green);color:var(--ink)}
 
+.wz-steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0;margin:12px 0 4px}
+.wz-steps li{border-top:2px solid var(--line);padding-top:10px;font-family:var(--mono);font-size:.75em;text-transform:uppercase;color:var(--muted)}
+.wz-steps li.done{border-color:var(--ink);color:var(--ink)}.wz-steps li.now{border-color:var(--blue);color:var(--ink)}
+.goalpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+@media (max-width:480px){.goalpick{grid-template-columns:1fr}}
+.goalpick label{margin:0}
+.goalpick input{position:absolute;opacity:0;pointer-events:none}
+.goalpick span{display:block;padding:14px;border-radius:var(--r);background:var(--bg);cursor:pointer;font-family:var(--mono);font-size:.8em;transition:background-color .4s,color .4s}
+.goalpick b{display:block;font-family:var(--display);font-weight:500;font-size:1.25em;margin-bottom:4px}
+.goalpick input:checked+span{background:var(--ink);color:var(--paper)}
+.goalpick input:focus-visible+span{outline:2px solid var(--blue);outline-offset:3px}
+.left{font-family:var(--display);font-size:1.25em;margin-top:18px}
+.wz-range{width:100%;accent-color:var(--blue);margin:14px 0 6px}
+.reality{border-radius:var(--r);padding:16px;margin-top:10px;background:var(--bg)}
+.rm-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rm-label{font-family:var(--display);font-size:1.5em;letter-spacing:-.02em}
+.rm-pct{font-family:var(--mono);font-size:.75em;text-transform:uppercase;color:var(--muted)}
+.rm-bar{position:relative;display:flex;height:12px;border-radius:6px;overflow:visible;margin:12px 0 4px}
+.rm-z{height:100%}.rm-z.z1{flex:30;background:var(--green);border-radius:6px 0 0 6px}.rm-z.z2{flex:30;background:var(--line)}.rm-z.z3{flex:40;background:var(--red);border-radius:0 6px 6px 0}
+.rm-dot{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--paper);border:4px solid var(--ink);transition:left .3s var(--ease)}
+.reality.unrealistic .rm-label{color:var(--red)}
+.reality .btn{margin-top:10px}
+.editplan{font-size:.9em}
 footer{padding:var(--py) 0 calc(var(--py) * 1.5);font-size:.875em;color:var(--muted)}
 footer p{max-width:44em}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--muted);color:var(--paper);height:3.2em;display:flex;align-items:center;padding:0 1.4em;border-radius:6.25em;font-size:.875em;font-weight:500;text-transform:uppercase;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -328,6 +351,8 @@ const STEPS = [
 
 /* ---------- plan game (customer side) ---------- */
 const GOALS = {
+  phone:{name:'A new phone', target:1000},
+  holiday:{name:'Holiday with friends', target:3000},
   flat:{name:'Down payment for my first flat', target:15000},
   safety:{name:'Safety cushion: 3 months of costs', target:3000},
   trip:{name:'A trip with friends', target:1200},
@@ -388,7 +413,7 @@ function example(){
   return s;
 }
 function load(){
-  try{ const raw = localStorage.getItem(KEY); if(raw){ const s = JSON.parse(raw); if(!s.plan || !s.plan.cats) s.plan = defaultPlan(); if(!s.social) s.social = defaultSocial(); return s; } }catch(e){}
+  try{ const raw = localStorage.getItem(KEY); if(raw){ const s = JSON.parse(raw); if(!s.plan || !s.plan.cats) s.plan = defaultPlan(); if(s.plan.essentials === undefined){ s.plan.essentials = 810; s.plan.setupDone = true; s.plan.mode = 'solo'; } if(!s.social) s.social = defaultSocial(); return s; } }catch(e){}
   return example();
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
@@ -459,9 +484,26 @@ function verdict(s){
 }
 
 function defaultPlan(){
-  const p = {goal:'flat', name:GOALS.flat.name, target:15000, saved:500, months:36, income:1400, cats:DEFAULT_CATS.map(c => ({...c})), monthly:0, streak:0, xp:0, log:[]};
+  const p = {goal:'flat', name:GOALS.flat.name, target:15000, saved:500, months:36, income:1400, essentials:810, setupDone:false, mode:'solo', cats:DEFAULT_CATS.map(c => ({...c})), monthly:0, streak:0, xp:0, log:[]};
   p.monthly = requiredMonthly(p);
   return p;
+}
+const REALITY = {
+  realistic:{label:'Realistic', note:'Comfortable: leaves plenty for surprises.'},
+  stretch:{label:'Stretch', note:'Doable, but you will feel it. Small cuts help.'},
+  risky:{label:'Risky', note:'Leaves almost nothing for surprises. A later date makes it safer.'},
+  unrealistic:{label:'Not realistic', note:'This is more than you have left each month.'}
+};
+function realityOf(need, free){
+  if(!(free > 0)) return {key:'unrealistic', pct:null};
+  const pct = Math.round(need / free * 100);
+  return {key: pct <= 30 ? 'realistic' : pct <= 60 ? 'stretch' : pct <= 100 ? 'risky' : 'unrealistic', pct};
+}
+function realisticMonths(p){
+  const left = Math.max(0, p.target - p.saved), free = p.income - p.essentials;
+  if(left === 0) return 0;
+  if(!(free > 0)) return null;
+  return Math.ceil(left / (free * 0.6));
 }
 function costsOf(p){ return (p.cats || []).reduce((a,c) => a + (Number(c.amount) || 0), 0); }
 function requiredMonthly(p){
@@ -772,6 +814,62 @@ function renderXP(){
     <p class="muted">Partners are examples. The advice and mortgage perks are things only ${esc(state.bank)} can give.</p>
   </section>`;
 }
+function monthName(m){ return new Date(new Date().getFullYear(), new Date().getMonth() + m, 1).toLocaleDateString('en-GB', {month:'long', year:'numeric'}); }
+function realityHTML(p){
+  const need = requiredMonthly(p) || 0, free = p.income - p.essentials, r = realityOf(need, free), early = realisticMonths(p);
+  return `<div class="reality ${r.key}">
+      <div class="rm-top"><span class="rm-label">${REALITY[r.key].label}</span><span class="rm-pct">${r.pct === null ? '' : r.pct + '% of what is left'}</span></div>
+      <div class="rm-bar" role="img" aria-label="Reality meter: ${REALITY[r.key].label}"><span class="rm-z z1"></span><span class="rm-z z2"></span><span class="rm-z z3"></span><span class="rm-dot" style="left:${Math.min(100, r.pct === null ? 100 : r.pct)}%"></span></div>
+      <p class="big">€${fmt(need)}<span class="muted"> a month until ${monthName(p.months)}</span></p>
+      <p>${REALITY[r.key].note}</p>
+      ${(r.key === 'unrealistic' || r.key === 'risky') && early && early > p.months ? `<button class="btn ghost" data-act="useMonths" data-m="${early}">Use ${monthName(early)} instead (€${fmt(Math.ceil(Math.max(0, p.target - p.saved) / early))} a month)</button>` : ''}
+    </div>`;
+}
+function renderWizard(){
+  const p = state.plan, w = view.wstep || 0, free = p.income - p.essentials;
+  const steps = ['Goal', 'Your month', 'Deadline', 'Your plan'];
+  const dots = `<ol class="wz-steps" aria-label="Setup steps">${steps.map((t,k) => `<li class="${k < w ? 'done' : k === w ? 'now' : ''}">${k + 1}. ${t}</li>`).join('')}</ol>`;
+  let body = '';
+  if(w === 0) body = `
+    <h2>What are you saving for?</h2>
+    <div class="goalpick" role="radiogroup" aria-label="Goal">${Object.entries(GOALS).map(([k,g]) => `<label><input type="radio" name="wgoal" value="${k}" ${p.goal === k ? 'checked' : ''}><span><b>${g.name}</b>€${fmt(g.target)}</span></label>`).join('')}</div>
+    <div class="grid2">
+      <div><label for="wTarget">Amount (€)</label><input type="number" inputmode="numeric" id="wTarget" data-w="target" value="${p.target}"></div>
+      <div><label for="wSaved">Already saved (€)</label><input type="number" inputmode="numeric" id="wSaved" data-w="saved" value="${p.saved}"></div>
+    </div>`;
+  if(w === 1) body = `
+    <h2>Your month</h2>
+    <p class="muted">Two numbers are enough. You can fine-tune by sector later.</p>
+    <div class="grid2">
+      <div><label for="wIncome">Income after tax (€)</label><input type="number" inputmode="numeric" id="wIncome" data-w="income" value="${p.income}"></div>
+      <div><label for="wEss">Essentials (€) <span class="hint">rent, bills, food, transport</span></label><input type="number" inputmode="numeric" id="wEss" data-w="essentials" value="${p.essentials}"></div>
+    </div>
+    <p class="left" id="wz-left">Left after essentials: <b>€${fmt(Math.max(0, free))}</b> a month</p>`;
+  if(w === 2) body = `
+    <h2>By when?</h2>
+    <label for="wMonths">In <output id="wMonthsOut">${p.months} months</output></label>
+    <input type="range" id="wMonths" data-w="months" min="1" max="72" step="1" value="${Math.min(72, Math.max(1, p.months))}" class="wz-range">
+    <div id="wz-out">${realityHTML(p)}</div>`;
+  if(w === 3){ const need = requiredMonthly(p) || 0, r = realityOf(need, free); body = `
+    <h2>Your plan</h2>
+    <dl class="sum">
+      <dt>Goal</dt><dd>${esc(p.name)}, €${fmt(p.target)}</dd>
+      <dt>Save</dt><dd>€${fmt(need)} a month until ${monthName(p.months)}</dd>
+      <dt>Reality</dt><dd><span class="q ${r.key === 'realistic' ? 'win' : r.key === 'stretch' ? 'extra' : 'basics'}">${REALITY[r.key].label}</span> ${r.pct === null ? '' : r.pct + '% of what is left after essentials'}</dd>
+    </dl>
+    <p style="font-weight:500;margin-top:16px">Save alone or with friends?</p>
+    <div class="seg2" role="radiogroup" aria-label="Save alone or with friends"><label><input type="radio" name="wmode" value="solo" ${p.mode !== 'group' ? 'checked' : ''}><span>Just me</span></label><label><input type="radio" name="wmode" value="group" ${p.mode === 'group' ? 'checked' : ''}><span>With friends</span></label></div>
+    <p class="muted">${p.mode === 'group' ? 'Each friend saves into their own pot; nobody can move anyone else\'s money.' : 'You can invite friends later.'}</p>`; }
+  return `
+  <p><button class="link" data-act="home">‹ Back</button></p>
+  <section class="intro"><h1>New goal</h1></section>
+  ${dots}
+  <section class="card wz">${body}</section>
+  <div class="nav">
+    ${w > 0 ? '<button class="btn ghost" data-act="wprev">Back</button>' : ''}
+    ${w < 3 ? '<button class="btn" data-act="wnext">Next</button>' : '<button class="btn" data-act="wstart">Start saving</button>'}
+  </div>`;
+}
 function renderPlan(){
   const p = state.plan; p.monthly = requiredMonthly(p) || 0;
   const cp = cutPlan(p), rate = savingsRate(p), pct = progress(p), lv = levelOf(pct), m = monthsToGoal(p);
@@ -803,36 +901,22 @@ function renderPlan(){
       <p class="muted">Built on: ${R.map(r => esc(meta(r.factor).short)).join(', ')}. ${esc(state.competitor)} cannot offer these in its app.</p>`
       : '<p class="muted">No bank strengths found yet. Finish step 2 to see rewards.</p>'}
   </section>
-  <section class="card">
-    <h2>Set up my plan</h2>
-    <label for="pGoal">My goal</label>
-    <select id="pGoal" data-p="goal">${Object.entries(GOALS).map(([k,g]) => `<option value="${k}"${p.goal === k ? ' selected' : ''}>${g.name} (€${fmt(g.target)})</option>`).join('')}</select>
-    <div class="grid2">
-      <div><label for="pTarget">Goal amount (€)</label><input type="number" inputmode="numeric" id="pTarget" data-p="target" value="${p.target}"></div>
-      <div><label for="pSaved">Already saved (€)</label><input type="number" inputmode="numeric" id="pSaved" data-p="saved" value="${p.saved}"></div>
-      <div><label for="pMonths">Reach it in (months)</label><input type="number" inputmode="numeric" id="pMonths" data-p="months" value="${p.months}" min="1"></div>
-      <div><label for="pIncome">Income after tax a month (€)</label><input type="number" inputmode="numeric" id="pIncome" data-p="income" value="${p.income}"></div>
-    </div>
-    <h3>My spending each month</h3>
+  <p class="editplan"><button class="link" data-act="editPlan">Change goal, amount or deadline</button> · <button class="link" data-act="resetPlan">Start a new goal</button></p>
+  <details class="card">
+    <summary><strong>Find the money</strong> <span class="muted">(optional: how much to cut in each spending sector)</span></summary>
     <table class="cats"><thead><tr><th>Sector</th><th>Now (€)</th><th>Cut</th><th>New (€)</th></tr></thead>
     <tbody>${p.cats.map((c,k) => { const x = cp.cuts[k]; return `<tr>
       <td>${esc(c.name)}<br><small class="muted">${c.maxCut ? 'can cut up to ' + Math.round(c.maxCut * 100) + '%' : 'fixed'}</small></td>
       <td><input type="number" inputmode="numeric" aria-label="${esc(c.name)} per month in euros" data-cat="${k}" value="${c.amount}"></td>
       <td class="cut">${x.cut ? `−${x.pct}%<br><small>−€${fmt(x.cut)}</small>` : '<span class="muted">–</span>'}</td>
       <td>€${fmt(c.amount - x.cut)}</td></tr>`; }).join('')}</tbody></table>
-    <div class="verdict ${!cp.feasible ? 'rethink' : cp.gap ? 'promising' : 'strong'}">
-      ${cp.required === null ? '<h2>Set how many months</h2>' : `<h2>Save €${fmt(cp.required)} a month (${rate}% of income)</h2>`}
-      <p>${!cp.feasible ? `Even with the biggest cuts you can free only €${fmt(cp.free + cp.cuts.reduce((a,x) => a + x.cut, 0))} a month. At that pace you need at least <strong>${cp.minMonths} months</strong>.`
-        : cp.gap ? `You have €${fmt(Math.max(0, cp.free))} left now. Cut the sectors above by the % shown to free the missing €${fmt(cp.gap)}.`
-        : `You already have €${fmt(cp.free)} left each month, so no cuts are needed.`}</p>
-      ${!cp.feasible && cp.minMonths ? `<button class="btn ghost" data-act="useMonths" data-m="${cp.minMonths}">Use ${cp.minMonths} months</button>` : ''}
-    </div>
-    <p><button class="link" data-act="resetPlan">Start the plan again</button></p>
-  </section>`;
+    <p class="muted">${!cp.feasible ? `Even with the biggest cuts this goal needs at least ${cp.minMonths} months.` : cp.gap ? `Cut the sectors above by the % shown to free the missing €${fmt(cp.gap)} a month.` : 'No cuts needed: your spending already leaves enough.'}</p>
+  </details>`;
 }
 
 function renderPlanArea(){
   const t = view.tab || 'plan';
+  if(t === 'plan' && !state.plan.setupDone) return renderWizard();
   if(t === 'plan') return renderPlan().replace('<section class="card game">', tabsHTML() + '<section class="card game">');
   return `<p><button class="link" data-act="home">‹ Back</button></p><section class="intro"><h1>${t === 'friends' ? 'Friends' : 'XP & perks'}</h1></section>${tabsHTML()}${t === 'friends' ? renderFriends() : renderXP()}`;
 }
@@ -886,8 +970,12 @@ const acts = {
     const after = levelOf(progress(state.plan)).name, n2 = rewards(state, progress(state.plan)).filter(r => r.unlocked).length;
     toast(n2 > n ? 'Reward unlocked!' : after !== before ? 'Level up: ' + after : state.plan.streak ? 'On plan! Streak: ' + state.plan.streak : 'Logged. Next month, try to hit your plan.');
   },
-  useMonths(b){ state.plan.months = Number(b.dataset.m); save(); render(); toast('Plan set to ' + b.dataset.m + ' months'); },
-  resetPlan(){ state.plan = defaultPlan(); save(); render(); toast('Plan reset'); },
+  useMonths(b){ state.plan.months = Number(b.dataset.m); save(); render(); toast('Deadline moved to ' + monthName(state.plan.months)); },
+  resetPlan(){ state.plan = defaultPlan(); view.wstep = 0; save(); render(true); },
+  editPlan(){ state.plan.setupDone = false; view.wstep = 0; save(); render(true); },
+  wnext(){ view.wstep = Math.min(3, (view.wstep || 0) + 1); render(true); },
+  wprev(){ view.wstep = Math.max(0, (view.wstep || 0) - 1); render(true); },
+  wstart(){ const p = state.plan; p.setupDone = true; p.monthly = requiredMonthly(p) || 0; save(); view.tab = p.mode === 'group' ? 'friends' : 'plan'; render(true); toast(p.mode === 'group' ? 'Goal started. Invite your friends below.' : 'Goal started. First deposit?'); },
   reset(){
     if(!resetArmed){ resetArmed = true; render(); setTimeout(() => { resetArmed = false; if(view.name === 'home') render(); }, 4000); return; }
     resetArmed = false; state = example(); save(); render(true); toast('Example data restored');
@@ -909,6 +997,14 @@ document.addEventListener('input', e => {
   else if(d.tech){ state.tech[d.tech] = el.value; }
   else if(d.i){ state.idea[d.i] = el.value; }
   else if(el.name === 'share'){ state.idea.shareable = el.value === 'yes'; }
+  else if(el.name === 'wgoal'){ const g = GOALS[el.value], p = state.plan; p.goal = el.value; p.name = g.name; p.target = g.target; save(); render(); return; }
+  else if(el.name === 'wmode'){ state.plan.mode = el.value; save(); render(); return; }
+  else if(d.w){
+    const p = state.plan; p[d.w] = Number(el.value) || 0; save();
+    if(d.w === 'months'){ $('#wMonthsOut').textContent = p.months + ' months'; $('#wz-out').innerHTML = realityHTML(p); }
+    if(d.w === 'income' || d.w === 'essentials'){ const l = $('#wz-left'); if(l) l.innerHTML = 'Left after essentials: <b>€' + fmt(Math.max(0, p.income - p.essentials)) + '</b> a month'; }
+    return;
+  }
   else if(el.id === 'optIn'){ state.social.optIn = el.checked; save(); render(); return; }
   else if(d.cat !== undefined){
     state.plan.cats[Number(d.cat)].amount = Number(el.value) || 0; save();
