@@ -144,6 +144,27 @@ dl.sum dt{font-weight:700}
 dl.sum dd{margin:0}
 .qr{display:block;border-radius:8px;background:#fff}
 
+.game .lvl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.badge{background:var(--bank);color:#fff;font-weight:700;padding:3px 12px;border-radius:999px}
+.path{position:relative;height:18px;border-radius:9px;background:var(--bg);margin:34px 0 14px}
+.path .fill{height:100%;border-radius:9px;background:linear-gradient(90deg,var(--fin),var(--bank));transition:width .6s ease}
+.path .stop{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--paper);border:3px solid var(--line)}
+.path .stop.hit{border-color:var(--bank)}
+.path .me{position:absolute;bottom:24px;transform:translateX(-50%);font-weight:700;font-size:14px;background:var(--ink);color:#fff;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.big{font-family:var(--display);font-size:30px;font-weight:800;margin:4px 0}
+.big .muted{font-size:18px;font-weight:600}
+.logrow{display:flex;gap:8px;align-items:stretch}
+.logrow input{margin:6px 0 0;flex:1;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit}
+.logrow .btn{margin-top:6px}
+.rewards{list-style:none;padding:0;margin:10px 0}
+.rewards li{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);color:var(--muted)}
+.rewards li.on{color:var(--ink)}
+.rewards .at{font-weight:700;font-family:var(--display)}
+.rewards .st{font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--bg)}
+.rewards li.on .st{background:var(--bank-bg);color:var(--bank)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media (max-width:480px){.grid2{grid-template-columns:1fr}}
+input[type=number]{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
 footer{padding:26px 0 40px;font-size:14px;color:var(--muted)}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
@@ -226,6 +247,23 @@ const STEPS = [
    why:'Copying the app means competing where fintech is already better. Look where the bank is stronger and young customers care.'}
 ];
 
+/* ---------- plan game (customer side) ---------- */
+const GOALS = {
+  flat:{name:'Down payment for my first flat', target:15000},
+  safety:{name:'Safety cushion: 3 months of costs', target:3000},
+  trip:{name:'A trip with friends', target:1200},
+  car:{name:'My first car', target:6000}
+};
+const LEVELS = [{at:0, name:'Starter'}, {at:25, name:'Saver'}, {at:50, name:'Planner'}, {at:75, name:'Almost there'}, {at:100, name:'Goal reached'}];
+const REWARD = {
+  mortgage:'Free mortgage pre-check: see what flat you can afford',
+  advice:'A free 30-minute talk with a real adviser',
+  tax:'Payslip and tax check with an expert',
+  loan:'Lower rate on a car or study loan',
+  business:'Business account free for 6 months',
+  trust:'A personal banker who knows your plan',
+  open:'Account opened for you in the app', fx:'No fees abroad for a month', split:'Shared savings pot with friends'
+};
 /* ---------- state ---------- */
 function setSegment(s, seg){
   s.segment = seg;
@@ -240,13 +278,14 @@ function example(){
     entrants:{fast:true, cheapSwitch:true, multiApp:true, referrals:true},
     substitutes:{bnpl:true, invest:true, p2p:true, parents:false},
     tech:{instant:'both', openbanking:'both', ai:'opp', eid:'opp', digitaleuro:'both'},
-    idea:{title:'', factor:'', text:'', shareable:null}
+    idea:{title:'', factor:'', text:'', shareable:null},
+    plan:defaultPlan()
   };
   setSegment(s, 'firstjob');
   return s;
 }
 function load(){
-  try{ const raw = localStorage.getItem(KEY); if(raw) return JSON.parse(raw); }catch(e){}
+  try{ const raw = localStorage.getItem(KEY); if(raw){ const s = JSON.parse(raw); if(!s.plan) s.plan = defaultPlan(); return s; } }catch(e){}
   return example();
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
@@ -258,6 +297,7 @@ let resetArmed = false;
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmt(n){ return Math.round(n).toLocaleString('en-GB'); }
 function meta(id){ return FACTORS.find(f => f.id === id); }
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200); }
 
@@ -315,6 +355,27 @@ function verdict(s){
   return {key:'promising', title:'Promising: fix the warnings', why:'The idea builds on a bank strength. Fix the yellow warnings to make it a strong opportunity.'};
 }
 
+function defaultPlan(){ return {goal:'flat', name:GOALS.flat.name, target:15000, saved:500, income:1400, costs:950, monthly:300, streak:0, xp:0, log:[]}; }
+function monthsToGoal(p){
+  const left = p.target - p.saved;
+  if(left <= 0) return 0;
+  if(!(p.monthly > 0)) return null;
+  return Math.ceil(left / p.monthly);
+}
+function progress(p){ return p.target > 0 ? Math.min(100, Math.round(p.saved / p.target * 100)) : 0; }
+function levelOf(pct){ return LEVELS.filter(l => pct >= l.at).pop(); }
+function logMonth(p, amount){
+  amount = Number(amount) || 0;
+  p.saved += amount;
+  if(amount >= p.monthly && amount > 0){ p.streak += 1; p.xp += 10 + 5 * p.streak; }
+  else { p.streak = 0; p.xp += 5; }
+  p.log.push({amount, onPlan: p.streak > 0});
+}
+function rewards(s, pct){
+  const ops = opportunities(s).slice(0, 3);
+  return ops.map((o, k) => ({factor:o.id, text:REWARD[o.id] || meta(o.id).short, at:[25,50,75][k], unlocked: pct >= [25,50,75][k]}));
+}
+
 /* ---------- pieces ---------- */
 function warnHTML(w){
   return `<div class="warn${w.level === 'stop' ? ' stop' : ''}"><b>${esc(w.bias)}</b><span class="mdl">Course model: ${esc(w.model)}</span><p>${esc(w.text)}</p><p><strong>What to do:</strong> ${esc(w.todo)}</p></div>`;
@@ -340,7 +401,8 @@ function renderHome(){
     <p class="lede">Young people open their first account in a fintech app. BankEdge helps a traditional bank find what it can offer them that the app cannot copy.</p>
     <p class="fact">Revolut had 68.3 million retail customers at the end of 2025 and gained 16 million new ones that year; over 63% joined through word of mouth or referrals. <span class="muted">Revolut 2025 results, March 2026</span></p>
     <p><button class="btn" data-act="goto" data-step="0">Start with ${esc(state.bank)}</button>
-    ${state.idea.title ? ' <button class="btn ghost" data-act="result">See the opportunity card</button>' : ''}</p>
+    ${state.idea.title ? ' <button class="btn ghost" data-act="result">See the opportunity card</button>' : ''}
+    <button class="btn ghost" data-act="plan">Try the customer side: My plan</button></p>
   </section>
   <section class="card how">
     <h2>Four steps, four course models</h2>
@@ -448,13 +510,60 @@ function renderResult(){
     ${mapHTML(state)}
     <h3>What the course models flag</h3>
     ${W.length ? W.map(warnHTML).join('') : '<p class="ok">No warnings.</p>'}
-    <div class="nav"><button class="btn ghost" data-act="goto" data-step="0">Edit from the start</button><button class="btn" data-act="home">Done</button></div>
+    <div class="nav"><button class="btn ghost" data-act="goto" data-step="0">Edit from the start</button><button class="btn" data-act="plan">Try it as a customer: My plan</button></div>
   </section>`;
+}
+
+function renderPlan(){
+  const p = state.plan, pct = progress(p), lv = levelOf(pct), m = monthsToGoal(p), room = p.income - p.costs;
+  const when = m === null ? 'never at this pace' : m === 0 ? 'now' : new Date(new Date().getFullYear(), new Date().getMonth() + m, 1).toLocaleDateString('en-GB', {month:'long', year:'numeric'});
+  const R = rewards(state, pct);
+  return `
+  <p><button class="link" data-act="home">‹ Back</button></p>
+  <section class="intro">
+    <h1>My plan</h1>
+    <p class="lede">The customer side of the idea: a young person sets one money goal, saves a bit every month and levels up. The rewards are things only ${esc(state.bank)} can give, taken from the "Win here" strengths in step 4.</p>
+  </section>
+  <section class="card game">
+    <div class="lvl"><span class="badge">${esc(lv.name)}</span><span><b>${p.xp}</b> XP</span><span>🔥 <b>${p.streak}</b> month${p.streak === 1 ? '' : 's'} on plan</span></div>
+    <h2>${esc(p.name)}</h2>
+    <div class="path" role="img" aria-label="${pct}% of the goal saved">
+      <div class="fill" style="width:${pct}%"></div>
+      ${[25,50,75,100].map(a => `<span class="stop${pct >= a ? ' hit' : ''}" style="left:${a}%"></span>`).join('')}
+      <span class="me" style="left:${pct}%">${pct}%</span>
+    </div>
+    <p class="big">€${fmt(p.saved)} <span class="muted">of €${fmt(p.target)}</span></p>
+    <p>${m === null ? '<strong>Set a monthly amount to see when you get there.</strong>' : m === 0 ? '<strong>Goal reached. Time to talk to the bank about the next step.</strong>' : `At €${fmt(p.monthly)} a month you reach it in <strong>${m} months</strong> (${when}).`}</p>
+    <label for="logAmt">This month I saved (€)</label>
+    <div class="logrow"><input type="number" inputmode="numeric" id="logAmt" value="${p.monthly}" min="0"><button class="btn" data-act="logMonth">Log this month</button></div>
+    <p class="muted">Save at least €${fmt(p.monthly)} to keep your streak. Each month on plan gives more XP.</p>
+  </section>
+  <section class="card">
+    <h2>Rewards from ${esc(state.bank)}</h2>
+    ${R.length ? `<ul class="rewards">${R.map(r => `<li class="${r.unlocked ? 'on' : ''}"><span class="at">${r.at}%</span><span>${esc(r.text)}</span><span class="st">${r.unlocked ? 'Unlocked' : 'Locked'}</span></li>`).join('')}</ul>
+      <p class="muted">Built on: ${R.map(r => esc(meta(r.factor).short)).join(', ')}. ${esc(state.competitor)} cannot offer these in its app.</p>`
+      : '<p class="muted">No bank strengths found yet. Finish step 2 to see rewards.</p>'}
+  </section>
+  <details class="card"${p.log.length ? '' : ' open'}>
+    <summary><strong>Set up my plan</strong></summary>
+    <label for="pGoal">My goal</label>
+    <select id="pGoal" data-p="goal">${Object.entries(GOALS).map(([k,g]) => `<option value="${k}"${p.goal === k ? ' selected' : ''}>${g.name} (€${fmt(g.target)})</option>`).join('')}</select>
+    <div class="grid2">
+      <div><label for="pTarget">Goal amount (€)</label><input type="number" inputmode="numeric" id="pTarget" data-p="target" value="${p.target}"></div>
+      <div><label for="pSaved">Already saved (€)</label><input type="number" inputmode="numeric" id="pSaved" data-p="saved" value="${p.saved}"></div>
+      <div><label for="pIncome">Income after tax a month (€)</label><input type="number" inputmode="numeric" id="pIncome" data-p="income" value="${p.income}"></div>
+      <div><label for="pCosts">Rent, food and other costs a month (€)</label><input type="number" inputmode="numeric" id="pCosts" data-p="costs" value="${p.costs}"></div>
+    </div>
+    <label for="pMonthly">I will save each month: <output id="pMonthlyOut">€${fmt(p.monthly)}</output></label>
+    <input type="range" id="pMonthly" data-p="monthly" min="0" max="${Math.max(0, room)}" step="10" value="${Math.min(p.monthly, Math.max(0, room))}" style="width:100%;accent-color:var(--bank)">
+    <p class="muted" id="pRoom">${room > 0 ? `You have €${fmt(room)} left each month after costs.` : 'Your costs are as high as your income, so there is nothing left to save.'}</p>
+    <p><button class="link" data-act="resetPlan">Start the plan again</button></p>
+  </details>`;
 }
 
 /* ---------- render ---------- */
 function render(top){
-  $('#app').innerHTML = view.name === 'home' ? renderHome() : view.name === 'step' ? renderStep() : renderResult();
+  $('#app').innerHTML = view.name === 'home' ? renderHome() : view.name === 'step' ? renderStep() : view.name === 'plan' ? renderPlan() : renderResult();
   live();
   if(top) window.scrollTo(0, 0);
 }
@@ -477,6 +586,14 @@ const acts = {
   next(){ view.step = Math.min(3, view.step + 1); render(true); },
   prev(){ view.step = Math.max(0, view.step - 1); render(true); },
   result(){ view = {name:'result', step:3}; render(true); },
+  plan(){ view = {name:'plan', step:0}; render(true); },
+  logMonth(){
+    const before = levelOf(progress(state.plan)).name, n = rewards(state, progress(state.plan)).filter(r => r.unlocked).length;
+    logMonth(state.plan, $('#logAmt').value); save(); render();
+    const after = levelOf(progress(state.plan)).name, n2 = rewards(state, progress(state.plan)).filter(r => r.unlocked).length;
+    toast(n2 > n ? 'Reward unlocked!' : after !== before ? 'Level up: ' + after : state.plan.streak ? 'On plan! Streak: ' + state.plan.streak : 'Logged. Next month, try to hit your plan.');
+  },
+  resetPlan(){ state.plan = defaultPlan(); save(); render(); toast('Plan reset'); },
   reset(){
     if(!resetArmed){ resetArmed = true; render(); setTimeout(() => { resetArmed = false; if(view.name === 'home') render(); }, 4000); return; }
     resetArmed = false; state = example(); save(); render(true); toast('Example data restored');
@@ -498,6 +615,16 @@ document.addEventListener('input', e => {
   else if(d.tech){ state.tech[d.tech] = el.value; }
   else if(d.i){ state.idea[d.i] = el.value; }
   else if(el.name === 'share'){ state.idea.shareable = el.value === 'yes'; }
+  else if(d.p){
+    const p = state.plan;
+    if(d.p === 'goal'){ p.goal = el.value; p.name = GOALS[el.value].name; p.target = GOALS[el.value].target; save(); render(); return; }
+    p[d.p] = Number(el.value) || 0;
+    if(d.p === 'monthly'){ const o = $('#pMonthlyOut'); if(o) o.textContent = '€' + fmt(p.monthly); }
+    save();
+    if(d.p !== 'monthly') { const r = $('#pMonthly'); if(r){ r.max = Math.max(0, p.income - p.costs); } }
+    clearTimeout(renderPlan.t); renderPlan.t = setTimeout(() => { const a = document.activeElement && document.activeElement.id; render(); if(a && $('#' + a)) $('#' + a).focus(); }, 600);
+    return;
+  }
   else return;
   save(); live();
 });

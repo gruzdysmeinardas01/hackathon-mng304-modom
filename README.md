@@ -10,7 +10,8 @@ Young people open their first account in a fintech app, not at a traditional ban
 
 ## What the app does
 - Main feature: a 4-step analysis that ends in an opportunity card: what the bank can offer one group of young customers that a fintech app cannot easily copy.
-- Second feature: a copycat check and other warnings built from the course models, each with what to do next.
+- Customer side, "My plan": a savings game for the young customer. Set one goal (first-flat down payment, safety cushion, trip, car), log each month, keep a streak, earn XP and level up. Rewards at 25/50/75% are the bank's own "Win here" strengths from step 4 (e.g. a mortgage pre-check, a talk with a real adviser), so the game is something the fintech app cannot copy.
+- A copycat check and other warnings built from the course models, each with what to do next.
 
 ## Where the course models are in the app
 | Step | Course model | What the user sees |
