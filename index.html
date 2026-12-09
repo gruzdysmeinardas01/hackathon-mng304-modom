@@ -57,6 +57,7 @@ summary strong{font-weight:700}
 
 /* hero */
 .intro{padding:calc(var(--py) * .4) 0 4px}
+@media (min-width:1000px){.intro{margin-left:calc(-.22 * (100vw - 2 * var(--px)));width:calc(100vw - 2 * var(--px))}}
 .intro::before{content:"\25A0  Milestone savings by a bank you know";display:block;font-family:var(--mono);font-size:.85em;text-transform:uppercase;margin-bottom:10px;white-space:pre}
 .lede{max-width:36em;margin:0}
 .fact{font-family:var(--mono);font-size:.8em;text-transform:uppercase}
