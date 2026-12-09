@@ -52,7 +52,10 @@ summary{cursor:pointer}
 
 /* hero */
 .intro{padding:calc(var(--py) * .6) 0 8px}
-.lede{color:var(--muted);max-width:34em}
+.lede{color:var(--muted);max-width:34em;margin:0}
+.split{display:grid;grid-template-columns:1fr auto;gap:18px 32px;align-items:start;margin:calc(var(--py) * .8) 0}
+.split .acts{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+@media (max-width:700px){.split{grid-template-columns:1fr}.split .acts{flex-direction:row;flex-wrap:wrap}}
 .fact{font-family:var(--mono);font-size:.75em;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);margin:14px 0 0}
 .fact .muted{display:block}
 .stage{position:relative;margin:var(--py) 0 0;border-radius:var(--r);background:linear-gradient(#100F21,#001562 95.83%);color:var(--paper);padding:clamp(24px,4vw,64px);overflow:hidden}
@@ -577,10 +580,6 @@ function renderHome(){
   return `
   <section class="intro">
     <h1>Win young customers without copying the app</h1>
-    <p class="lede">Young people open their first account in a fintech app. BankEdge helps a traditional bank find what it can offer them that the app cannot copy.</p>
-    <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" data-act="goto" data-step="0">Start with ${esc(state.bank)}</button>
-    ${state.idea.title ? '<button class="btn ghost" data-act="result">See the opportunity card</button>' : ''}
-    <button class="btn ghost" data-act="plan">Try the customer side</button></p>
   </section>
   <div class="bleed">
     <div class="stage">
@@ -590,6 +589,12 @@ function renderHome(){
     </div>
     <div class="crossrow" aria-hidden="true"><span class="cross"></span><span class="cross"></span><span class="cross"></span><span class="cross"></span><span class="mono">Scroll to explore</span></div>
   </div>
+  <section class="split">
+    <p class="lede">Young people open their first account in a fintech app. BankEdge helps a traditional bank find what it can offer them that the app cannot copy.</p>
+    <div class="acts"><button class="btn" data-act="goto" data-step="0">Start with ${esc(state.bank)}</button>
+    ${state.idea.title ? '<button class="btn ghost" data-act="result">See the opportunity card</button>' : ''}
+    <button class="btn ghost" data-act="plan">Try the customer side</button></div>
+  </section>
   <section class="card how">
     <h2>Four steps, four course models</h2>
     <ol>${STEPS.map(s => `<li><strong>${s.title}</strong><span>${s.model}</span></li>`).join('')}</ol>
