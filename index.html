@@ -111,12 +111,13 @@ blockquote.social{border-color:var(--hype)}
 .tug{margin:12px 0 4px}
 .tug-labels{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:6px}
 .tug-labels .h{color:var(--hype)}.tug-labels .e{color:var(--ev)}
-.tug-bar{position:relative;display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
-.tug-h{background:var(--hype);transition:width .5s ease}
-.tug-e{flex:1;background:var(--ev)}
-.tug-bar.empty .tug-h,.tug-bar.empty .tug-e{background:var(--line)}
-.tug-mid{position:absolute;left:calc(50% - 1px);top:0;bottom:0;width:2px;background:var(--paper)}
-.tug.big .tug-bar{height:26px;border-radius:13px}
+.tug-bar{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--hype) 0%,var(--hype-bg) 50%,var(--ev-bg) 50%,var(--ev) 100%)}
+.tug-zero{position:absolute;left:calc(50% - 1px);top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.tug-dot{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--paper);border:4px solid var(--ink);transition:left .5s ease}
+.tug-scale{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
+.tug-labels .bal{color:var(--muted)}.tug-labels .bal.h{color:var(--hype)}.tug-labels .bal.e{color:var(--ev)}
+.tug.big .tug-bar{height:22px;border-radius:11px}
+.tug.big .tug-dot{width:30px;height:30px;margin:-15px 0 0 -15px}
 .tug.big .tug-labels{font-size:18px;font-family:var(--display)}
 
 /* warnings */
@@ -457,10 +458,15 @@ function verdict(t){
 /* ---------- pieces ---------- */
 function srcChip(s){ return `<span class="src${SOCIAL.includes(s) ? ' social' : ''}">${esc(TIP_SOURCES[s] || s)}</span>`; }
 function tug(H, E, big){
-  const tot = H + E, hp = tot ? H / tot * 100 : 50;
+  const b = E - H, pos = (b + 100) / 2;
+  const label = b > 0 ? '+' + b : b < 0 ? '\u2212' + Math.abs(b) : '0';
+  const side = b > 0 ? 'Evidence leads' : b < 0 ? 'Hype leads' : 'Balanced';
   return `<div class="tug${big ? ' big' : ''}">
-    <div class="tug-labels"><span class="h">Hype ${H}</span><span class="e">Evidence ${E}</span></div>
-    <div class="tug-bar${tot ? '' : ' empty'}" role="img" aria-label="Hype ${H} out of 100, evidence ${E} out of 100"><div class="tug-h" style="width:${hp}%"></div><div class="tug-e"></div><span class="tug-mid"></span></div>
+    <div class="tug-labels"><span class="h">Hype ${H}</span><span class="bal ${b > 0 ? 'e' : b < 0 ? 'h' : ''}">${side}: <b>${label}</b></span><span class="e">Evidence ${E}</span></div>
+    <div class="tug-bar" role="img" aria-label="Balance ${label} on a scale from minus 100, all hype, to plus 100, all evidence. Hype ${H}, evidence ${E}.">
+      <span class="tug-zero"></span><span class="tug-dot" style="left:${pos}%"></span>
+    </div>
+    <div class="tug-scale"><span>\u2212100 all hype</span><span>0</span><span>+100 all evidence</span></div>
   </div>`;
 }
 function warnHTML(w){

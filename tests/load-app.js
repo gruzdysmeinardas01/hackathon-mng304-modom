@@ -17,7 +17,7 @@ function loadApp() {
   vm.createContext(ctx);
   vm.runInContext(js + `
 ;globalThis.app = {evidenceScore, hypeScore, warnings, verdict, majority, riskCalc, newCheck, example, sourceFromUrl: typeof sourceFromUrl === "function" ? sourceFromUrl : undefined, safeUrl: typeof safeUrl === "function" ? safeUrl : undefined,
-  renderCheck, setView(v){ view = v; },
+  renderCheck, tug, setView(v){ view = v; },
   get state(){ return state; }};`, ctx);
   return ctx.app;
 }

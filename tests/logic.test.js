@@ -146,3 +146,24 @@ test('club rule: everyone must vote buy', () => {
   for (const m of app.state.club.members) t.check.vote.votes[m].choice = 'buy';
   assert.strictEqual(app.verdict(t).key, 'buy');
 });
+
+test('meter has one zero point: hype 90, evidence 0 shows -90, far left of centre', () => {
+  const app = loadApp();
+  const html = app.tug(90, 0);
+  assert.match(html, /−90/);
+  assert.match(html, /left:5%/);       // -100 = 0%, 0 = 50%, +100 = 100%
+});
+
+test('meter at the zero point when hype equals evidence', () => {
+  const app = loadApp();
+  const html = app.tug(40, 40);
+  assert.match(html, /left:50%/);
+  assert.match(html, />0</);
+});
+
+test('meter shows +60 right of centre when evidence leads', () => {
+  const app = loadApp();
+  const html = app.tug(20, 80);
+  assert.match(html, /\+60/);
+  assert.match(html, /left:80%/);
+});
